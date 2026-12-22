@@ -23,10 +23,12 @@ canvas{position:fixed;left:0;top:0;image-rendering:pixelated;touch-action:none;o
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active{transform:translateY(2px)}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
+#rst{position:fixed;top:10px;right:10px;z-index:5;font:10px 'Press Start 2P',monospace;color:#fffaf0;background:#2a2430cc;border:2px solid #c83a3a;border-radius:6px;padding:7px 9px;cursor:pointer}#rst:hover{background:#c83a3a}
 </style>
 </head>
 <body>
 <canvas id="scr" width="240" height="160" tabindex="0" aria-label="Evergrove maze game. Arrows or WASD move, Z or Space talks and chooses, X or Escape goes back, Enter shows progress."></canvas>
+<button id="rst" aria-label="Restart the game">↺ RESTART</button>
 <div class="touch">
   <div class="pad" aria-label="Direction pad">
     <button class="u" data-k="up" aria-label="Up">▲</button>
@@ -1059,6 +1061,7 @@ function studioUpdate(){
     if(m.t>=1){ST.x=m.tx;ST.y=m.ty;ST.mv=null;ST.steps++;if(ST.dmv){ST.dx=ST.dmv.tx;ST.dy=ST.dmv.ty;ST.dfx=ST.dx;ST.dfy=ST.dy;ST.dmv=null}studioStep();
       if(RKIND=='rink'&&!busy&&!ui.text&&!ui.menu&&roomAt(ST.x,ST.y)=='.'){const nx=ST.x+ST.dir[0],ny=ST.y+ST.dir[1];if(m.v!=null&&m.v>.075&&roomAt(nx,ny)=='.'&&!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0,slide:true,v:m.v};ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(m.slide&&roomSolid(nx,ny))SFX.bump()}}return}
   if(busy||ui.text||ui.menu)return;
+  if(pr.restart){SFX.sel();run(askRestart);return}
   if(pr.start){SFX.sel();run(startMenu);return}
   if(pr.a){const fx=ST.x+ST.dir[0],fy=ST.y+ST.dir[1];if(fx==LADY.x&&fy==LADY.y){run(()=>ladyTalk());return}
     const t=roomAt(fx,fy);if('1234'.includes(t)&&RKIND=='resto')run(()=>pickWine(t));else if(t=='W')run(()=>say(['Waiter: Good evening! Can I get you anything? The chef recommends the pasta.','Waiter: Our sommelier keeps the bottles in the corners. Very fancy.','Waiter: Sadhika is a regular. She knows her wines!'][Math.floor(Math.random()*3)]));else if(t=='T')run(()=>say('A cozy table for two with a flickering candle.'));else if(t=='D')run(()=>ST.carry&&!S.solved[ST.k.i]?ladyTalk():say(ST.k.name+"'s table: a candle, a bowl of pasta and a bottle of red."));else if(t=='n')run(()=>say('A hockey net. Someone has scored a lot of goals here.'));else if(t=='b')run(()=>say('The players\' bench, with a few spare sticks and a water bottle.'));else if(t=='e')run(()=>say('A half-finished painting of the hedge maze, full of bright swirls.'));else if(t=='t')run(()=>say('Jars of paint in every color. Somebody has been busy.'));else if(t=='B'&&!S.solved[ST.k.i])run(()=>say('The back door is locked. '+ST.k.name+' has the key.'));return}
@@ -1210,7 +1213,7 @@ buildMaze();
 // ================= input =================
 
 const held={},pr={};
-const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'a',Space:'a',KeyJ:'a',KeyX:'b',Escape:'b',Backspace:'b',KeyK:'b',Enter:'start',KeyM:'start',KeyP:'pet'};
+const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'a',Space:'a',KeyJ:'a',KeyX:'b',Escape:'b',Backspace:'b',KeyK:'b',Enter:'start',KeyM:'start',KeyP:'pet',KeyR:'restart'};
 function press(k){if(!held[k])pr[k]=true;held[k]=true;audioInit()}
 addEventListener('keydown',e=>{const k=KM[e.code];if(!k)return;e.preventDefault();press(k)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)held[k]=false});
@@ -1282,6 +1285,7 @@ function worldUpdate(){
     if(DG.mv){const d=DG.mv;DG.fx=d.fx+(d.tx-d.fx)*Math.min(1,m.t);DG.fy=d.fy+(d.ty-d.fy)*Math.min(1,m.t)}
     if(m.t>=1){S.x=m.tx;S.y=m.ty;if(DG.mv){DG.x=DG.mv.tx;DG.y=DG.mv.ty;DG.fx=DG.x;DG.fy=DG.y;DG.mv=null}P.mv=null;P.steps++;onStep()}return}
   if(busy||ui.text||ui.menu)return;
+  if(pr.restart){SFX.sel();run(askRestart);return}
   if(pr.start){SFX.sel();run(startMenu);return}
   if(pr.a){const fx=S.x+S.dir[0],fy=S.y+S.dir[1];run(()=>interact(fx,fy));return}
   const d=heldDir();if(!d)return;S.dir=d;
@@ -1362,9 +1366,13 @@ async function reshuffle(k){
 async function escape(){S.escaped=true;save();SFX.jingle([523,659,784,1046,784,1046,1318]);
   await say('You made it out of the maze!');mode='won';snow=[]}
 async function startMenu(){
-  const i=await choose(['RESUME','NEW MAZE'],{x:150,y:4,w:86,info:()=>{panel(4,4,138,54,1);
+  const i=await choose(['RESUME','RESTART','NEW MAZE'],{x:150,y:4,w:86,info:()=>{panel(4,4,138,54,1);
     text('Riddles '+S.solved.filter(Boolean).length+'/4',12,12,'#3a3a3a',null);text('Misses  '+S.mistakes,12,26,'#3a3a3a',null);text('Time    '+fmtTime(S.time),12,40,'#3a3a3a',null)}});
-  if(i==1&&await ask('Start over in a brand new maze?'))await newGame(true)}
+  if(i==1)await askRestart();
+  if(i==2&&await ask('Start over in a brand new maze?'))await newGame(true)}
+async function askRestart(){if(await ask('Restart this maze from the beginning?'))await restartGame()}
+async function restartGame(){const seed=S.seed;ST.carry=null;PETT=0;fade=0;S=freshState();S.seed=seed;buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;HOWTO=false;save();
+  await say('You are back at the start of the maze. Everyone has forgotten your answers!')}
 function fmtTime(f){const s=Math.floor(f/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 async function newGame(skip){
   S=freshState();buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;save();
@@ -1480,7 +1488,7 @@ function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w
   ctx.save();ctx.translate(x,y);panel(0,0,w,h);
   text('EVERGROVE',12,10,'#2a5a3a','#c8d8b8');text('the riddle maze',12,22,'#7a8a70',null);
   ['Find the way out at the','top right of the maze.','Riddle keepers guard the','doors. Answer right and','they let you through.'].forEach((l,i)=>text(l,12,40+i*11));
-  text(c?'d-pad: walk   A: talk':'arrows: walk',12,99,'#5a4a3a',null);if(!c)text('space: talk   p: pet Chai',12,110,'#5a4a3a',null);
+  text(c?'d-pad: walk   A: talk':'arrows: walk',12,99,'#5a4a3a',null);if(!c)text('space: talk  p: pet  r: restart',12,110,'#5a4a3a',null);
   const by=c?112:124;if(frame%60<42)text(c?'TAP A TO START':'PRESS SPACE TO START',12,by,'#b03a3a',null);
   if(HASSAVE)text(c?'B: new maze':'X: new maze',12,by+13,'#7a8a70',null);ctx.restore()}
 function render(){
@@ -1502,9 +1510,10 @@ function start(d){
   document.fonts.load(FONT).catch(()=>{}).finally(()=>{requestAnimationFrame(loop)});
   window.claude?.hot?.snapshot?.(()=>({save:mode=='title'?null:S}));
   cvs.focus()}
-window.__eg={petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
+window.__eg={uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();if(window.__eg&&__eg.uiFree())__eg.restartAsk()})</script>
 </body>
 </html>
