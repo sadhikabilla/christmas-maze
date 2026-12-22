@@ -1196,7 +1196,7 @@ function dogReset(){DG.x=DG.fx=S.x;DG.y=DG.fy=S.y;DG.mv=null;DG.ang=P.ang;resetF
 let HEROY=0,HOWTO=false,HASSAVE=false,mode='title',busy=false,frame=0,fade=0,shake=0,snow=[];
 const ui={text:null,menu:null,prompt:null};
 const dirAng=d=>Math.atan2(-d[0],d[1]);
-function buildMaze(){SEEN=null;const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
+function buildMaze(){SEEN=null;if(S.solved&&S.solved[3]&&(S.wine||0)<4){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
 function pickRiddle(){const free=RID.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!free.length)S.used=[];const pool=free.length?free:RID.map((_,i)=>i);
   const i=pool[Math.floor(Math.random()*pool.length)];S.used.push(i);return i}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1267,11 +1267,13 @@ function petDog(near,dx=0,dy=0,setDir){if(!near)return false;DOGWAG=110;DOGHEART
 // the player crouches and reaches out an arm to stroke the dog
 function drawPetter(dir,x,y){const d=dir=='left'?[-1,0]:dir=='right'?[1,0]:dir=='up'?[0,-1]:[0,1];
   ctx.save();ctx.beginPath();ctx.rect(x-12,y-40,24,40);ctx.clip();drawMan('player',dir,0,x,y+2);ctx.restore();
-  if(dir=='up')return;const st=Math.sin(frame*.35)*1.6,P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);
-  let sx,sy,hx,hy;if(d[0]){sx=d[0]*4;sy=-10;hx=d[0]*10+st*.6;hy=-4+Math.abs(st)*.3}else{sx=3.5;sy=-10;hx=5+st;hy=-2}
-  const n=6;for(let i=0;i<=n;i++){const t=i/n,ax=sx+(hx-sx)*t,ay=sy+(hy-sy)*t+Math.sin(t*Math.PI)*-1;P('#2a1a1e',ax-1,ay-1,2.6,2.6);}
-  for(let i=0;i<=n;i++){const t=i/n,ax=sx+(hx-sx)*t,ay=sy+(hy-sy)*t+Math.sin(t*Math.PI)*-1;P(t<.45?'#2c3a66':'#b07a52',ax-.5,ay-.5,1.6,1.6)}
-  P('#2a1a1e',hx-1.8,hy-1.2,3.6,2.6);P('#c88a60',hx-1.3,hy-.8,2.6,1.8)}
+  if(dir=='up')return;const pat=Math.abs(Math.sin(frame*.3))*2,P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);
+  const sd=d[0]||1,sx=sd*4.5,sy=-14,hx=sd*9,hy=-11+pat;
+  // sleeve: a short diagonal down from the shoulder, outlined
+  const seg=(c,o)=>{for(let i=0;i<=8;i++){const t=i/8;P(c,sx+(hx-sx)*t-o,sy+(hy-sy)*t-o,2+2*o,2+2*o)}};
+  seg('#2a1a1e',.8);seg('#2c3a66',0);
+  // hand: a little mitten resting on the dog's head
+  P('#2a1a1e',hx-2.2+sd,hy-.4,4.4,3.4);P('#c88a60',hx-1.6+sd,hy,3.2,2.4);P('#e0a878',hx-1.2+sd,hy+.2,1.4,1)}
 function worldUpdate(){
   if(!S.escaped)S.time++;
   if(pr.pet&&!busy&&!ui.text&&!ui.menu){const k=KEEP[0];{const tx=S.solved[0]?DG.x:k?k.x:S.x,ty=S.solved[0]?DG.y:k?k.y:S.y;petDog(Math.abs(tx-S.x)+Math.abs(ty-S.y)<=2&&(tx!=S.x||ty!=S.y),tx-S.x,ty-S.y,d=>{S.dir=d})}}
