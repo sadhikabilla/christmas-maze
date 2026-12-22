@@ -1052,7 +1052,8 @@ function drawBackDoor(x,y,open){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);P('#2
   else{P('#8a5430',0,-1,16,18);P('#7a4826',16,-1,16,18);P('#a86a38',0,-1,16,1);P('#a86a38',16,-1,16,1);P('#5a3420',15.5,-1,1,18);P('#f0c050',12,8,2,2);P('#f0c050',18,8,2,2);
     P('#3a2014',2,2,12,6);P('#3a2014',18,2,12,6);P('#5a3420',3,3,10,4);P('#5a3420',19,3,10,4)}}
 function studioUpdate(){
-  if(pr.pet&&!busy&&!ui.text&&!ui.menu&&S.solved[0])petDog(Math.abs(ST.dx-ST.x)+Math.abs(ST.dy-ST.y)<=2);
+  if(pr.pet&&!busy&&!ui.text&&!ui.menu&&S.solved[0])petDog(Math.abs(ST.dx-ST.x)+Math.abs(ST.dy-ST.y)<=2&&(ST.dx!=ST.x||ST.dy!=ST.y),ST.dx-ST.x,ST.dy-ST.y,d=>{ST.dir=d});
+  if(PETT>0&&!ST.mv)return;
   if(ST.mv){const m=ST.mv;if(m.v!=null){m.t+=m.v;m.v=Math.max(.05,m.v*.94)}else m.t+=1/8;ST.fx=m.fx+(m.tx-m.fx)*Math.min(1,m.t);ST.fy=m.fy+(m.ty-m.fy)*Math.min(1,m.t);
     if(ST.dmv){const d=ST.dmv;ST.dfx=d.fx+(d.tx-d.fx)*Math.min(1,m.t);ST.dfy=d.fy+(d.ty-d.fy)*Math.min(1,m.t)}
     if(m.t>=1){ST.x=m.tx;ST.y=m.ty;ST.mv=null;ST.steps++;if(ST.dmv){ST.dx=ST.dmv.tx;ST.dy=ST.dmv.ty;ST.dfx=ST.dx;ST.dfy=ST.dy;ST.dmv=null}studioStep();
@@ -1112,7 +1113,7 @@ function drawStudio0(){ctx.fillStyle=RKIND=='resto'?'#2a1416':RKIND=='rink'?'#1e
   if(RKIND=='resto'){add(.5,()=>drawChef(ox+37,oy+30));add(LADY.y,()=>drawSeated(ox+LADY.x*16+8,oy+LADY.y*16,ld))}else add(LADY.y,()=>{ctx.drawImage(blob(6,2),ox+LADY.x*16+2,oy+LADY.y*16+13);drawMan(ROOMS[RKIND].look,ld,0,ox+LADY.x*16+8,oy+LADY.y*16+14);if(RKIND=='rink'){const X=ox+LADY.x*16+8,Y=oy+LADY.y*16,P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1);P('#141418',-12,12,3,1.5)}});
   if(S.solved[0]&&(ST.dfx!=ST.fx||ST.dfy!=ST.fy))add(ST.dfy,()=>{ctx.drawImage(blob(5,1),ox+ST.dfx*16+3,oy+ST.dfy*16+13);drawDog(dirName([Math.sign(ST.fx-ST.dfx),Math.sign(ST.fy-ST.dfy)||(ST.fx==ST.dfx?1:0)]),0,ox+ST.dfx*16+8,oy+ST.dfy*16+14)});
   const pose=ST.mv&&!ST.mv.slide?(ST.steps%2?1:2)*(ST.mv.t<.5?1:0):0;
-  add(ST.fy+.01,()=>{ctx.drawImage(blob(6,2),ox+ST.fx*16+2,oy+ST.fy*16+13);drawMan('player',dirName(ST.dir),pose,ox+ST.fx*16+8,oy+ST.fy*16+14);if(ST.carry)drawBottle(ox+ST.fx*16+8+(ST.dir[0]<0?-6:5),oy+ST.fy*16+3,WINES[ST.carry])});
+  add(ST.fy+.01,()=>{ctx.drawImage(blob(6,2),ox+ST.fx*16+2,oy+ST.fy*16+13);if(PETT>0&&!ST.mv)drawPetter(dirName(ST.dir),ox+ST.fx*16+8,oy+ST.fy*16+14);else drawMan('player',dirName(ST.dir),pose,ox+ST.fx*16+8,oy+ST.fy*16+14);if(ST.carry)drawBottle(ox+ST.fx*16+8+(ST.dir[0]<0?-6:5),oy+ST.fy*16+3,WINES[ST.carry])});
   L.sort((a,b)=>a.fy-b.fy);for(const o of L)o.fn();
   ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ox+96,oy+40,10,ox+96,oy+60,140);g.addColorStop(0,RKIND=='resto'?'rgba(255,190,120,.22)':RKIND=='rink'?'rgba(200,230,255,.16)':'rgba(255,220,160,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
   ctx.font='8px "Press Start 2P", monospace';const ttl=ROOMS[RKIND].title;text(ttl,ox+96-ttl.length*4,oy-10+4,RKIND=='resto'?'#ffe0c0':RKIND=='rink'?'#d8ecff':'#f0d8ff','#2a1a2a')}
@@ -1260,10 +1261,21 @@ function hpBar(x,y,w,r){px(ctx,'#3a3a46',x-1,y-1,w+2,6);px(ctx,'#e8e8e0',x,y,w,4
 
 // ================= play =================
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function petDog(near){if(!near)return false;DOGWAG=110;DOGHEART=90;SFX.sel();return true}
+let PETT=0;
+function faceTo(dx,dy){return Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx)||1,0]:[0,Math.sign(dy)]}
+function petDog(near,dx=0,dy=0,setDir){if(!near)return false;DOGWAG=110;DOGHEART=90;PETT=70;if(setDir)setDir(faceTo(dx,dy));SFX.sel();return true}
+// the player crouches and reaches out an arm to stroke the dog
+function drawPetter(dir,x,y){const d=dir=='left'?[-1,0]:dir=='right'?[1,0]:dir=='up'?[0,-1]:[0,1];
+  ctx.save();ctx.beginPath();ctx.rect(x-12,y-40,24,40);ctx.clip();drawMan('player',dir,0,x,y+2);ctx.restore();
+  if(dir=='up')return;const st=Math.sin(frame*.35)*1.6,P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);
+  let sx,sy,hx,hy;if(d[0]){sx=d[0]*4;sy=-10;hx=d[0]*10+st*.6;hy=-4+Math.abs(st)*.3}else{sx=3.5;sy=-10;hx=5+st;hy=-2}
+  const n=6;for(let i=0;i<=n;i++){const t=i/n,ax=sx+(hx-sx)*t,ay=sy+(hy-sy)*t+Math.sin(t*Math.PI)*-1;P('#2a1a1e',ax-1,ay-1,2.6,2.6);}
+  for(let i=0;i<=n;i++){const t=i/n,ax=sx+(hx-sx)*t,ay=sy+(hy-sy)*t+Math.sin(t*Math.PI)*-1;P(t<.45?'#2c3a66':'#b07a52',ax-.5,ay-.5,1.6,1.6)}
+  P('#2a1a1e',hx-1.8,hy-1.2,3.6,2.6);P('#c88a60',hx-1.3,hy-.8,2.6,1.8)}
 function worldUpdate(){
   if(!S.escaped)S.time++;
-  if(pr.pet&&!busy&&!ui.text&&!ui.menu){const k=KEEP[0];petDog(S.solved[0]?Math.abs(DG.x-S.x)+Math.abs(DG.y-S.y)<=2:k&&Math.abs(k.x-S.x)+Math.abs(k.y-S.y)<=2)}
+  if(pr.pet&&!busy&&!ui.text&&!ui.menu){const k=KEEP[0];{const tx=S.solved[0]?DG.x:k?k.x:S.x,ty=S.solved[0]?DG.y:k?k.y:S.y;petDog(Math.abs(tx-S.x)+Math.abs(ty-S.y)<=2&&(tx!=S.x||ty!=S.y),tx-S.x,ty-S.y,d=>{S.dir=d})}}
+  if(PETT>0&&!P.mv)return;
   if(P.mv){const m=P.mv;m.t+=1/8;P.fx=m.fx+(m.tx-m.fx)*Math.min(1,m.t);P.fy=m.fy+(m.ty-m.fy)*Math.min(1,m.t);
     if(DG.mv){const d=DG.mv;DG.fx=d.fx+(d.tx-d.fx)*Math.min(1,m.t);DG.fy=d.fy+(d.ty-d.fy)*Math.min(1,m.t)}
     if(m.t>=1){S.x=m.tx;S.y=m.ty;if(DG.mv){DG.x=DG.mv.tx;DG.y=DG.mv.ty;DG.fx=DG.x;DG.fy=DG.y;DG.mv=null}P.mv=null;P.steps++;onStep()}return}
@@ -1393,7 +1405,7 @@ function drawWorld(){
   const pose=P.mv?(P.steps%2?1:2)*(P.mv.t<.5?1:0):0,pdir=dirName(S.dir),bob=P.mv&&P.mv.t>.2&&P.mv.t<.8?1:0;
   if(S.solved[0]&&(DG.fx!=P.fx||DG.fy!=P.fy)){const DX=Math.round(DG.fx*TS+8-camX),DY=Math.round(DG.fy*TS-camY),dp=DG.mv&&!DG.mv.wait?(P.steps%2?2:1)*(P.mv.t<.5?1:0):0,dd=vdir(DG.ang);
     add(DG.fy*16+12.5,Math.floor(DG.fy+12.5/16),[DX-13,DY-8,DX+13,DY+14],()=>{ctx.drawImage(blob(4,1),DX-4,DY+12);drawDog(dd,dp,DX,DY+13-(dp?1:0))})}
-  add(P.fy*16+13,Math.floor(P.fy+13/16),[PX-10,PY-19,PX+10,PY+14],()=>{ctx.drawImage(blob(6,2),PX-6,PY+11);drawMan('player',pdir,pose,PX,PY+14-bob)});
+  add(P.fy*16+13,Math.floor(P.fy+13/16),[PX-10,PY-19,PX+10,PY+14],()=>{ctx.drawImage(blob(6,2),PX-6,PY+11);if(PETT>0&&!P.mv)drawPetter(pdir,PX,PY+14);else drawMan('player',pdir,pose,PX,PY+14-bob)});
   L.sort((a,b)=>a.fy-b.fy);
   for(const o of L){o.fn();occlude(o.row,o.box[0],o.box[1],o.box[2],o.box[3],camX,camY)}
   if(tileAt(S.x,S.y)=='g'&&!P.mv||P.mv&&tileAt(P.mv.tx,P.mv.ty)=='g'&&P.mv.t>.5)ctx.drawImage(TALL,0,9*Q,16*Q,7*Q,PX-8,PY+9,16,7);
@@ -1449,7 +1461,7 @@ function updateUI(){
     if(hit('a')){SFX.sel();ui.menu=null;m.r(m.i)}else if(pr.b&&m.cancel){ui.menu=null;m.r(-1)}return true}
   return false}
 function update(){
-  if(DOGWAG>0)DOGWAG--;if(DOGHEART>0)DOGHEART--;
+  if(PETT>0)PETT--;if(DOGWAG>0)DOGWAG--;if(DOGHEART>0)DOGHEART--;
   frame++;
   for(let i=waits.length-1;i>=0;i--)if(--waits[i].n<=0){const w=waits.splice(i,1)[0];w.r()}
   const uiBusy=updateUI();
