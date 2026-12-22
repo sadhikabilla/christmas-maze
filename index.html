@@ -1188,7 +1188,7 @@ function drawFog(camX,camY){const px=P.fx*TS+8-camX,py=P.fy*TS+4-camY,m=Math.min
 // ================= state =================
 const KEY='evergrove-maze-v3';
 function freshState(){return{seed:Math.floor(Math.random()*1e9),x:START.x,y:START.y,dir:[0,-1],solved:[false,false,false,false],met:[false,false,false,false],
-  riddle:[],used:[],mistakes:0,shuffles:0,time:0,started:false,escaped:false}}
+  riddle:[],used:[],mistakes:0,bv:2,shuffles:0,time:0,started:false,escaped:false}}
 let S=freshState();
 const P={fx:S.x,fy:S.y,ang:Math.PI,mv:null,steps:0,bump:0};
 const DG={x:S.x,y:S.y,fx:S.x,fy:S.y,ang:Math.PI,mv:null};
@@ -1196,7 +1196,7 @@ function dogReset(){DG.x=DG.fx=S.x;DG.y=DG.fy=S.y;DG.mv=null;DG.ang=P.ang;resetF
 let HEROY=0,HOWTO=false,HASSAVE=false,mode='title',busy=false,frame=0,fade=0,shake=0,snow=[];
 const ui={text:null,menu:null,prompt:null};
 const dirAng=d=>Math.atan2(-d[0],d[1]);
-function buildMaze(){SEEN=null;if(S.solved&&S.solved[3]&&(S.wine||0)<4){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
+function buildMaze(){SEEN=null;if(S.solved&&((S.bv||0)<2||S.solved[3]&&(S.wine||0)<4)){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0;S.bv=2}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
 function pickRiddle(){const free=RID.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!free.length)S.used=[];const pool=free.length?free:RID.map((_,i)=>i);
   const i=pool[Math.floor(Math.random()*pool.length)];S.used.push(i);return i}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
