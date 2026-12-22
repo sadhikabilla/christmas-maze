@@ -1071,10 +1071,10 @@ function studioStep(){const t=roomAt(ST.x,ST.y);
   if(!S.solved[ST.k.i]&&!ST.asked&&Math.abs(ST.x-LADY.x)+Math.abs(ST.y-LADY.y)<=3){ST.asked=true;run(()=>ladyTalk())}}
 const WINES={'1':{id:'champagne',name:'champagne',c:'#e8d070',g:'#2a3a20'},'2':{id:'rose',name:'rosé',c:'#f08aa0',g:'#f4c8d0'},'3':{id:'red',name:'red wine',c:'#6a1428',g:'#2a0a14'},'4':{id:'white',name:'white wine',c:'#f0e8a0',g:'#c8d8a0'}};
 const WINE_ORDER=['2','4','3','1'];
-const WINE_CLUES=['First I want the rosé: the pink one, light and fruity, in the clear bottle.','Next, the white wine: pale gold and crisp, in the light green bottle.','Now the red wine: dark as cherries, in the deep burgundy bottle. Perfect with my pasta!','Finally, the champagne: the dark bottle with the gold foil on top that goes POP!'];
+const WINE_CLUES=['Riddle one: Not quite red and not quite white, I blush like a summer sunset. Which wine am I?','Riddle two: Pale as straw and cool as a breeze, I come from green grapes and love a plate of fish. Which wine am I?','Riddle three: I soaked with my grape skins until I turned as dark as cherries, and I am best with a steak. Which wine am I?','Last riddle: I wear a golden crown, I am full of tiny bubbles, and I shout when you open me for a toast. Which wine am I?'];
 async function wineTalk(k){const step=S.wine||0;
   if(!S.met[k.i]){S.met[k.i]=true;await say(`${k.name}: Oh hi! Pull up a chair. I am having a little wine tasting tonight.`);
-    await say(`${k.name}: Bring me four wines in the right order and I will open the back door. The bottles are in the corners of the room.`)}
+    await say(`${k.name}: Solve my four wine riddles, one at a time, and bring me each bottle. The bottles are in the corners of the room. Get all four and I will open the back door.`)}
   if(ST.carry){const w=ST.carry;ST.carry=null;
     if(w===WINE_ORDER[step]){S.wine=step+1;SFX.jingle([523,659,784]);await say(`${k.name}: Mmm, the ${WINES[w].name}! Perfect.`);
       if(S.wine>=4){S.solved[k.i]=true;SFX.jingle([523,659,784,1046]);await say(`${k.name}: Cheers! That was the perfect tasting. The back door is open.`);
