@@ -1023,17 +1023,17 @@ function drawBackDoor(x,y,open){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);P('#2
   else{P('#8a5430',0,-1,16,18);P('#7a4826',16,-1,16,18);P('#a86a38',0,-1,16,1);P('#a86a38',16,-1,16,1);P('#5a3420',15.5,-1,1,18);P('#f0c050',12,8,2,2);P('#f0c050',18,8,2,2);
     P('#3a2014',2,2,12,6);P('#3a2014',18,2,12,6);P('#5a3420',3,3,10,4);P('#5a3420',19,3,10,4)}}
 function studioUpdate(){
-  if(ST.mv){const m=ST.mv;if(m.v!=null){m.t+=m.v;m.v=Math.max(.045,m.v*.975)}else m.t+=1/8;ST.fx=m.fx+(m.tx-m.fx)*Math.min(1,m.t);ST.fy=m.fy+(m.ty-m.fy)*Math.min(1,m.t);
+  if(ST.mv){const m=ST.mv;if(m.v!=null){m.t+=m.v;m.v=Math.max(.05,m.v*.94)}else m.t+=1/8;ST.fx=m.fx+(m.tx-m.fx)*Math.min(1,m.t);ST.fy=m.fy+(m.ty-m.fy)*Math.min(1,m.t);
     if(ST.dmv){const d=ST.dmv;ST.dfx=d.fx+(d.tx-d.fx)*Math.min(1,m.t);ST.dfy=d.fy+(d.ty-d.fy)*Math.min(1,m.t)}
     if(m.t>=1){ST.x=m.tx;ST.y=m.ty;ST.mv=null;ST.steps++;if(ST.dmv){ST.dx=ST.dmv.tx;ST.dy=ST.dmv.ty;ST.dfx=ST.dx;ST.dfy=ST.dy;ST.dmv=null}studioStep();
-      if(RKIND=='rink'&&!busy&&!ui.text&&!ui.menu&&roomAt(ST.x,ST.y)=='.'){const nx=ST.x+ST.dir[0],ny=ST.y+ST.dir[1];if(m.v!=null&&m.v>.06&&roomAt(nx,ny)=='.'&&!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0,slide:true,v:m.v};ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(m.slide&&roomSolid(nx,ny))SFX.bump()}}return}
+      if(RKIND=='rink'&&!busy&&!ui.text&&!ui.menu&&roomAt(ST.x,ST.y)=='.'){const nx=ST.x+ST.dir[0],ny=ST.y+ST.dir[1];if(m.v!=null&&m.v>.075&&roomAt(nx,ny)=='.'&&!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0,slide:true,v:m.v};ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(m.slide&&roomSolid(nx,ny))SFX.bump()}}return}
   if(busy||ui.text||ui.menu)return;
   if(pr.start){SFX.sel();run(startMenu);return}
   if(pr.a){const fx=ST.x+ST.dir[0],fy=ST.y+ST.dir[1];if(fx==LADY.x&&fy==LADY.y){run(()=>ladyTalk());return}
     const t=roomAt(fx,fy);if(t=='T')run(()=>say('A cozy table for two with a flickering candle.'));else if(t=='D')run(()=>say(ST.k.name+"'s table: a candle, a bowl of pasta and a bottle of red."));else if(t=='n')run(()=>say('A hockey net. Someone has scored a lot of goals here.'));else if(t=='b')run(()=>say('The players\' bench, with a few spare sticks and a water bottle.'));else if(t=='e')run(()=>say('A half-finished painting of the hedge maze, full of bright swirls.'));else if(t=='t')run(()=>say('Jars of paint in every color. Somebody has been busy.'));else if(t=='B'&&!S.solved[ST.k.i])run(()=>say('The back door is locked. '+ST.k.name+' has the key.'));return}
   const d=heldDir();if(!d)return;ST.dir=d;const nx=ST.x+d[0],ny=ST.y+d[1];
   if(roomAt(nx,ny)=='B'&&!S.solved[ST.k.i]){if(ST.bump--<=0){ST.bump=40;run(()=>say('The back door is locked. '+ST.k.name+' has the key.'))}return}
-  if(!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0};if(RKIND=='rink'&&roomAt(ST.x,ST.y)=='.'&&roomAt(nx,ny)=='.')ST.mv.v=.2;ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(P.bump--<=0){SFX.bump();P.bump=14}}
+  if(!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0};if(RKIND=='rink'&&roomAt(ST.x,ST.y)=='.'&&roomAt(nx,ny)=='.')ST.mv.v=.17;ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(P.bump--<=0){SFX.bump();P.bump=14}}
 function studioStep(){const t=roomAt(ST.x,ST.y);
   if(t=='F'){run(()=>leaveStudio(false));return}
   if(t=='B'){run(()=>leaveStudio(true));return}
