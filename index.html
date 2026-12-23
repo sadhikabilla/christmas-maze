@@ -1377,7 +1377,7 @@ async function claimGift(){S.gift=true;save();SFX.catch();shake=10;
   await say('A wrapped present with a big gold bow, sitting right in front of the exit!');
   await say('You pull the ribbon and lift the lid...');
   for(const l of GIFT_TEXT)await say(l)}
-const GIFT_TEXT=['It is a gift just for you. Merry Christmas!'];
+const GIFT_TEXT=['Inside is a little card with gold lettering...','A dinner reservation at Kotuwa on December 30th!','Merry Christmas!'];
 async function escape(){if(S.solved.every(Boolean)&&!S.gift)await claimGift();S.escaped=true;save();SFX.jingle([523,659,784,1046,784,1046,1318]);
   await say('You made it out of the maze!');mode='won';snow=[]}
 async function startMenu(){
