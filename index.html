@@ -1184,8 +1184,7 @@ function drawFog(camX,camY){const px=P.fx*TS+8-camX,py=P.fy*TS+4-camY,m=Math.min
   const r0=Math.max(W,H)*.3,r1=Math.hypot(W,H)*.62,gr=ctx.createRadialGradient(px,py,r0,px,py,r1);
   gr.addColorStop(0,'rgba(232,238,234,0)');gr.addColorStop(.35,'rgba(228,236,232,.18)');gr.addColorStop(.75,'rgba(222,232,228,.45)');gr.addColorStop(1,'rgba(216,228,224,.65)');
   ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.globalAlpha=.10;ctx.fillStyle='#eef3f0';for(let i=0;i<6;i++){const a=i*1.047+t*.05,rr=r0*1.25+Math.sin(t*.3+i)*6;
-    ctx.beginPath();ctx.ellipse(px+Math.cos(a)*rr,py+Math.sin(a)*rr*.7,m*.22,m*.08,a,0,TAU);ctx.fill()}ctx.restore()}
+  }
 
 // ================= state =================
 const KEY='evergrove-maze-v4';
