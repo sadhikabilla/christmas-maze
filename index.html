@@ -317,6 +317,15 @@ model('bush',mkBush());model('rock',mkRock());model('fir',mkBigFir());model('gat
 
 // ================= riddles =================
 // Placeholder riddles: easy to replace. a = right answer, w = wrong answers.
+// Simon's riddles are all about hockey
+const HRID=[
+  {q:'I am black, round and frozen before every game. Everyone chases me, but nobody keeps me. What am I?',a:'A puck',w:['A snowball','A cookie']},
+  {q:'I have a blade but I am not a knife, and I help you shoot but I am not a camera. What am I?',a:'A hockey stick',w:['A skate','A sword']},
+  {q:'When a player scores three goals in one game, fans throw these onto the ice. What are they?',a:'Hats',w:['Flowers','Pucks']},
+  {q:'Where does a player have to sit after breaking the rules?',a:'The penalty box',w:['The bench','The locker room']},
+  {q:'Which team in red, white and blue has won the most Stanley Cups of all?',a:'The Canadiens',w:['The Maple Leafs','The Bruins']},
+  {q:'I am a big silver cup that every NHL team dreams of lifting. What am I?',a:'The Stanley Cup',w:['The Grey Cup','The World Cup']},
+  {q:'What machine comes out between periods to make the ice smooth again?',a:'A Zamboni',w:['A snowplow','A lawnmower']}];
 const RID=[
   {q:'What has keys but cannot open a single lock?',a:'A piano',w:['A map','A castle']},
   {q:'What gets wetter the more it dries?',a:'A towel',w:['A sponge','The rain']},
@@ -1198,7 +1207,8 @@ let HEROY=0,HOWTO=false,HASSAVE=false,mode='title',busy=false,frame=0,fade=0,sha
 const ui={text:null,menu:null,prompt:null};
 const dirAng=d=>Math.atan2(-d[0],d[1]);
 function buildMaze(){SEEN=null;if(S.solved&&((S.bv||0)<2||S.solved[3]&&(S.wine||0)<4)){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0;S.bv=2}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
-function pickRiddle(){const free=RID.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!free.length)S.used=[];const pool=free.length?free:RID.map((_,i)=>i);
+function pickRiddle(k){if(k&&k.i==2){const cur=S.riddle[2];let n;do n=100+Math.floor(Math.random()*HRID.length);while(n===cur&&HRID.length>1);return n}
+  const free=RID.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!free.length)S.used=[];const pool=free.length?free:RID.map((_,i)=>i);
   const i=pool[Math.floor(Math.random()*pool.length)];S.used.push(i);return i}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.started&&!s.escaped?s:null}catch(e){return null}}
@@ -1335,8 +1345,8 @@ async function shopTalk(sh){const d=SHOPDEF[sh.type];
   else await say(`${d.who}: Come back anytime!`)}
 async function riddle(k,again){
   k.ang=dirAng([S.x-k.x,S.y-k.y]);
-  if(S.riddle[k.i]==null){S.riddle[k.i]=pickRiddle();save()}
-  const r=RID[S.riddle[k.i]];
+  if(S.riddle[k.i]==null||(k.i==2)!=(S.riddle[k.i]>=100)){S.riddle[k.i]=pickRiddle(k);save()}
+  const r=S.riddle[k.i]>=100?HRID[S.riddle[k.i]-100]:RID[S.riddle[k.i]];
   if(again){if(k.dog)await say('The scroll reads: '+r.q)}
   else if(k.dog){if(!S.met[0]){S.met[0]=true;await say('Chai, a curly goldendoodle, sits right in the path, blocking a little wooden door. Its tail thumps the ground.');
       await say('It drops a rolled-up scroll at your feet and tilts its head. Looks like it wants an answer!')}
@@ -1364,11 +1374,11 @@ async function riddle(k,again){
   await say(`${k.name}: Not quite! The door stays shut. Let me think of another one...`);
   await newRiddle(k)}
 // a wrong answer keeps the door shut and the keeper swaps in a fresh riddle
-async function newRiddle(k){S.riddle[k.i]=pickRiddle();save();k.asked=false;await riddle(k,true)}
+async function newRiddle(k){S.riddle[k.i]=pickRiddle(k);save();k.asked=false;await riddle(k,true)}
 async function reshuffle(k){
   shake=40;await say('The ground rumbles. The hedges twist and shift!');
   for(let i=0;i<30;i++){fade=i/30;await wait(1)}
-  S.seed=Math.floor(Math.random()*1e9);S.shuffles++;S.riddle[k.i]=pickRiddle();
+  S.seed=Math.floor(Math.random()*1e9);S.shuffles++;S.riddle[k.i]=pickRiddle(k);
   S.x=START.x;S.y=START.y;S.dir=[0,-1];buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();
   for(let i=30;i>=0;i--){fade=i/30;await wait(1)}fade=0;
   await say('You are back at the entrance of a brand new maze.'+(S.solved.some(Boolean)?' Gates you already opened stay open.':''));save()}
