@@ -1088,7 +1088,7 @@ async function wineTalk(k){const step=S.wine||0;
     await say(`${k.name}: Solve my four wine riddles, one at a time, and bring me each bottle. The bottles are in the corners of the room. Get all four and I will open the back door.`)}
   if(ST.carry){const w=ST.carry;ST.carry=null;
     if(w===WINE_ORDER[step]){S.wine=step+1;SFX.jingle([523,659,784]);await say(`${k.name}: Mmm, the ${WINES[w].name}! Perfect.`);
-      if(S.wine>=4){S.solved[k.i]=true;SFX.jingle([523,659,784,1046]);await say(`${k.name}: Cheers! That was the perfect tasting. The back door is open.`);if(S.solved.every(Boolean)){SFX.catch();await say(`${k.name}: And that was the last riddle! Okay, now proceed to the exit and claim your gift!`);await say('Somewhere far off, by the exit at the top right, something sparkles...')}
+      if(S.wine>=4){S.solved[k.i]=true;SFX.jingle([523,659,784,1046]);await say(`${k.name}: Cheers! That was the perfect tasting. The back door is open.`);if(S.solved.every(Boolean)){SFX.catch();await say(`${k.name}: And that was the last riddle! Okay, now head to the bottom right corner of the maze and claim your gift! Then you can go to the exit.`);await say('Somewhere far off, in the bottom right corner of the maze, something sparkles...')}
         await say(`The door swings open. (${S.solved.filter(Boolean).length} of 4 riddles solved)`);save();return}
       save();await say(`${k.name}: ${WINE_CLUES[S.wine]}`);return}
     S.mistakes++;SFX.jingle([392,330,262]);await say(`${k.name}: Oops, that is the ${WINES[w].name}! Not this one yet. I will put it back in its corner.`);await say(`${k.name}: ${WINE_CLUES[step]}`);return}
@@ -1096,7 +1096,7 @@ async function wineTalk(k){const step=S.wine||0;
 async function pickWine(t){const w=WINES[t];if((S.wine||0)>WINE_ORDER.indexOf(t)){await say(`The ${w.name} is already on ${ST.k.name}'s table.`);return}
   if(ST.carry===t){await say(`You put the ${w.name} back.`);ST.carry=null;return}
   if(ST.carry)await say(`You swap the ${WINES[ST.carry].name} for the ${w.name}.`);else await say(`You pick up the ${w.name}.`);ST.carry=t;SFX.sel()}
-async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags its tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(S.solved.every(Boolean)&&!S.gift?`${k.name}: What are you waiting for? Proceed to the exit and claim your gift!`:`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
+async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags its tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(S.solved.every(Boolean)&&!S.gift?`${k.name}: What are you waiting for? Your gift is in the bottom right corner of the maze!`:`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
     await wineTalk(k);ST.asked=true;return}
   if(S.solved[k.i]){await say(rk?`${k.name}: The back door is open. Come back for a skate any time!`:`${k.name}: The back door is open. Come back and paint with me any time!`);return}
   if(!S.met[k.i]){S.met[k.i]=true;await say(rk?`${k.name}: Hey! Welcome to the Bell Centre. Mind the ice, it's slippery.`:`${k.name}: Oh, a visitor! Welcome to my little paint studio.`);await say(`${k.name}: My back door leads deeper into the maze. Solve my riddle and I will unlock it for you.`)}
@@ -1206,7 +1206,10 @@ function dogReset(){DG.x=DG.fx=S.x;DG.y=DG.fy=S.y;DG.mv=null;DG.ang=P.ang;resetF
 let HEROY=0,HOWTO=false,HASSAVE=false,mode='title',busy=false,frame=0,fade=0,shake=0,snow=[];
 const ui={text:null,menu:null,prompt:null};
 const dirAng=d=>Math.atan2(-d[0],d[1]);
-function buildMaze(){SEEN=null;if(S.solved&&((S.bv||0)<2||S.solved[3]&&(S.wine||0)<4)){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0;S.bv=2}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
+function buildMaze(){SEEN=null;if(S.solved&&((S.bv||0)<2||S.solved[3]&&(S.wine||0)<4)){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0;S.bv=2}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();GIFTPOS=findGiftSpot();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
+let GIFTPOS={x:0,y:0};
+// the gift sits in the bottom-right corner of the maze, on the nearest open path tile
+function findGiftSpot(){let best=null,bd=1e9;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!'.Fg'.includes(MAP[y][x]))continue;const d=(MW-2-x)+(MH-2-y);if(d<bd){bd=d;best={x,y}}}return best||{x:MW-3,y:1}}
 function pickRiddle(k){if(k&&k.i==2){const cur=S.riddle[2];let n;do n=100+Math.floor(Math.random()*HRID.length);while(n===cur&&HRID.length>1);return n}
   const free=RID.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!free.length)S.used=[];const pool=free.length?free:RID.map((_,i)=>i);
   const i=pool[Math.floor(Math.random()*pool.length)];S.used.push(i);return i}
@@ -1311,8 +1314,8 @@ function worldUpdate(){
   if(!solid(nx,ny)){P.mv={fx:S.x,fy:S.y,tx:nx,ty:ny,t:0};if(DG.x!=S.x||DG.y!=S.y){DG.mv={fx:DG.x,fy:DG.y,tx:S.x,ty:S.y};DG.ang=dirAng([S.x-DG.x,S.y-DG.y])}else DG.mv={fx:DG.x,fy:DG.y,tx:S.x,ty:S.y,wait:1}}else{const kk=keeperAt(nx,ny);if(kk&&kk.studio){run(()=>enterStudio(kk));return}if(P.bump--<=0){SFX.bump();P.bump=14}}}
 function onStep(){
   reveal();
-  if(S.solved.every(Boolean)&&!S.gift&&S.y<=1&&(S.x==MW-3||S.x==MW-2)){run(claimGift);return}
-  if(tileAt(S.x,S.y)=='E'){run(escape);return}
+  if(S.solved.every(Boolean)&&!S.gift&&S.x==GIFTPOS.x&&S.y==GIFTPOS.y){run(claimGift);return}
+  if(tileAt(S.x,S.y)=='E'){if(S.solved.every(Boolean)&&!S.gift){run(async()=>{await say('Wait, do not leave yet! Your gift is waiting in the bottom right corner of the maze.');S.y++;P.fy=S.y;S.dir=[0,1]});return}run(escape);return}
   // walking up to an unsolved keeper starts their riddle
   for(const k of KEEP)if(!k.studio&&!S.solved[k.i]&&Math.abs(k.x-S.x)+Math.abs(k.y-S.y)+Math.abs(k.gx-S.x)+Math.abs(k.gy-S.y)<=3&&!k.asked){k.asked=true;run(()=>riddle(k));return}
   if(P.steps%15==0)save()}
@@ -1383,9 +1386,10 @@ async function reshuffle(k){
   for(let i=30;i>=0;i--){fade=i/30;await wait(1)}fade=0;
   await say('You are back at the entrance of a brand new maze.'+(S.solved.some(Boolean)?' Gates you already opened stay open.':''));save()}
 async function claimGift(){S.gift=true;save();SFX.catch();shake=10;
-  await say('A wrapped present with a big gold bow, sitting right in front of the exit!');
+  await say('A wrapped present with a big gold bow, tucked away in the corner of the maze!');
   await say('You pull the ribbon and lift the lid...');
-  for(const l of GIFT_TEXT)await say(l)}
+  for(const l of GIFT_TEXT)await say(l);
+  await say('Now head for the exit at the top right!')}
 const GIFT_TEXT=['Inside is a little card with gold lettering...','A dinner reservation at Kotuwa on December 30th!','Merry Christmas!'];
 async function escape(){if(S.solved.every(Boolean)&&!S.gift)await claimGift();S.escaped=true;save();SFX.jingle([523,659,784,1046,784,1046,1318]);
   await say('You made it out of the maze!');mode='won';snow=[]}
@@ -1435,7 +1439,7 @@ function drawWorld(){
     if(k.dog){if(!S.solved[0]){const hop=k.wag?Math.round(Math.abs(Math.sin(frame*.25))*3):0;add(Math.max(k.y,k.gy)*16+12.5,Math.max(k.y,k.gy),[X-13,Y-8,X+13,Y+14],()=>{ctx.drawImage(blob(4,1),X-4,Y+12);drawDog(kd,0,X,Y+13-hop)})}}
     else add(k.y*16+13,k.y,[X-10,Y-19,X+10,Y+14],()=>{ctx.drawImage(blob(6,2),X-6,Y+11);drawMan(k.look,kd,0,X,Y+14);if(k.look=='g1'){const P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1)}});
     if(k.gate<1){const gX=k.gx*TS+8-camX,gY=k.gy*TS-camY,o=k.gate;const gt=k.gy>k.y?gY-4:gY-30;add(k.gy*16+11,k.gy,[gX-14,gt,gX+14,gY+16],()=>{ctx.save();ctx.beginPath();ctx.rect(gX-14,gt,28,gY+16-gt);ctx.clip();stack('gate',k.gang,gX,gY+11+Math.round(o*24));ctx.restore()})}}
-  if(S.solved.every(Boolean)&&!S.gift){const gx=(MW-3)*TS+16-camX,gy=TS-camY;add(TS+12,1,[gx-12,gy-12,gx+12,gy+16],()=>drawGift(gx,gy+13))}
+  if(S.solved.every(Boolean)&&!S.gift){const gx=GIFTPOS.x*TS+8-camX,gy=GIFTPOS.y*TS-camY;add(GIFTPOS.y*16+12,GIFTPOS.y,[gx-12,gy-12,gx+12,gy+16],()=>drawGift(gx,gy+13))}
   const PX=Math.round(P.fx*TS+8-camX),PY=Math.round(P.fy*TS-camY);
   const pose=P.mv?(P.steps%2?1:2)*(P.mv.t<.5?1:0):0,pdir=dirName(S.dir),bob=P.mv&&P.mv.t>.2&&P.mv.t<.8?1:0;
   if(S.solved[0]&&(DG.fx!=P.fx||DG.fy!=P.fy)){const DX=Math.round(DG.fx*TS+8-camX),DY=Math.round(DG.fy*TS-camY),dp=DG.mv&&!DG.mv.wait?(P.steps%2?2:1)*(P.mv.t<.5?1:0):0,dd=vdir(DG.ang);
@@ -1555,7 +1559,7 @@ function start(d){
   document.fonts.load(FONT).catch(()=>{}).finally(()=>{requestAnimationFrame(loop)});
   window.claude?.hot?.snapshot?.(()=>({save:mode=='title'?null:S}));
   cvs.focus()}
-window.__eg={setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
+window.__eg={get GIFTPOS(){return GIFTPOS},setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
