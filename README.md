@@ -1,4 +1,4 @@
-# Evergrove: the riddle maze
+# Mazie: the riddle maze
 
 A cozy top-down pixel-art maze game that runs in the browser. You play an older gentleman walking through a village hedge maze, with cobblestone paths, gardens, shops, lanterns and a soft mist around you. Four riddle keepers guard doors along the way. Answer a riddle right and the door opens. Answer wrong and the keeper asks you a new one. Find the way out at the top right to win.
 

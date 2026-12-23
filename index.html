@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evergrove</title>
+<title>Mazie</title>
 <meta name="claude:search" content="A full-screen browser maze escape game in colorful top-down pixel art, starring a small apricot goldendoodle. Walk through a hedge maze to find the exit while riddle keepers guard doors along the way; a right answer opens the gate, a wrong one reshuffles the whole maze and sends you back to the entrance. Trees, gates and characters are sprite-stacked voxel pixel art that rotates in fake 3D. Plays with keyboard or on-screen buttons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@ button:active{transform:translateY(2px)}
 </style>
 </head>
 <body>
-<canvas id="scr" width="240" height="160" tabindex="0" aria-label="Evergrove maze game. Arrows or WASD move, Z or Space talks and chooses, X or Escape goes back, Enter shows progress."></canvas>
+<canvas id="scr" width="240" height="160" tabindex="0" aria-label="Mazie maze game. Arrows or WASD move, Z or Space talks and chooses, X or Escape goes back, Enter shows progress."></canvas>
 <button id="rst" aria-label="Restart the game">↺ RESTART</button>
 <div class="touch">
   <div class="pad" aria-label="Direction pad">
@@ -863,7 +863,7 @@ function drawParkSign(x,y){px(ctx,'#2a1a1e',x-1,y-12,3,13);px(ctx,'#8a5430',x-.5
 // ================= paint studio (walk-in interior) =================
 const ROOMS={studio:{grid:["############","#####BB#####","#..........#","#.e......e.#","#..........#","#tt......e.#","#..........#","#p........p#","#####FF#####"],lady:{x:7,y:3},look:'w0',title:'PAINT STUDIO'},
   rink:{grid:["############","#####BB#####","#..........#","#..........#","#n........n#","#..........#","#..........#","#bb......bb#","#####FF#####"],lady:{x:7,y:4},look:'g1',title:'BELL CENTRE'},
-  resto:{grid:["############","#####BB#####","#1........2#","#.T......T.#","#..........#","#.T....D.W.#","#..........#","#3........4#","#####FF#####"],lady:{x:7,y:4},look:'g2',title:'THE BISTRO'}};
+  resto:{grid:["############","#####BB#####","#1........2#","#.T......T.#","#..........#","#.T....D.W.#","#..........#","#3........4#","#####FF#####"],lady:{x:6,y:5},look:'g2',title:'THE BISTRO'}};
 let ROOM=ROOMS.studio.grid,RKIND='studio';const RW=12,RH=9,LADY={x:7,y:3},ROOMBGS={};
 const ST={x:5,y:7,fx:5,fy:7,dir:[0,-1],mv:null,steps:0,dx:5,dy:8,dfx:5,dfy:8,dmv:null,k:null,asked:false,bump:0};
 let ROOMBG=null;
@@ -979,6 +979,7 @@ function drawWaiter(x,y){const t=performance.now()/1000;ctx.drawImage(blob(6,2),
   // tray with two glasses held up
   const by=-17+Math.sin(t*2)*.4;P('#2a1a1e',-11,by,9,1.5);P('#c8ccd4',-10.5,by,8,1);P('#f4f0f4',-9,by-3,2,2.5);P('#6a1428',-9,by-2,2,1.2);P('#f4f0f4',-5.5,by-3,2,2.5);P('#f0e8a0',-5.5,by-2,2,1.2);P('#e0aa80',-4,by+1,2,1.5)}
 function drawBistroTable(x,y,v){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h),t=performance.now()/1000;P('rgba(0,0,0,.25)',-9,-1,18,3);
+  if(v<0)drawSadhika(x,y,t);
   if(v>=0){const looks=[['d1','d2'],['d3','d4'],['d2',null]][v%3];for(const sd of[-1,1]){const cx=sd*9;P('#2a1a1e',cx-2.5,-13,5,13);P('#7a4826',cx-2,-12.5,4,5);P('#5a3420',cx-2,-7.5,4,1.5);P('#5a3420',cx-1.5,-6,1,6);P('#5a3420',cx+.5,-6,1,6);
     const lk=looks[sd<0?0:1];if(lk){ctx.save();ctx.beginPath();ctx.rect(x+cx-11,y-40,22,34);ctx.clip();drawMan(lk,sd<0?'right':'left',0,x+cx,y+4);ctx.restore();
       if(Math.sin(t*1.3+v*2+sd)>.7)P('#f4f0f4',cx+(sd<0?4:-6),-14,2,2.5)}}}
@@ -986,21 +987,19 @@ function drawBistroTable(x,y,v){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h),t=per
   P('#3a2014',-1,-3,2,3);P('#3a2014',-3,0,6,.8);
   // candle with a flicker
   const f=Math.sin(t*9+x)*.4;P('#f4f0e0',-1,-15,2,3.5);P('#ffcc60',-.75+f*.3,-17,1.5,2);P('#fff6c0',-.4+f*.3,-16.5,.8,1);ctx.fillStyle='rgba(255,200,120,.18)';ctx.beginPath();ctx.arc(x,y-15,7,0,TAU);ctx.fill();
-  if(v<0){P('#2a1a1e',-7,-18,2.5,8);P('#4a0e1e',-6.7,-17.5,1.9,7.5);P('#d8c8a0',-6.7,-14,1.9,2);P('#2a1a1e',-6.4,-20,1.3,2);
-    P('#ffffff',-3,-10.5,6,3);P('#e8c070',-2.5,-10,5,2);P('#c84a3a',-1,-9.5,1.5,1)}
+  if(v<0){P('#ffffff',-6,-10.5,6,3);P('#e8c070',-5.5,-10,5,2);P('#c84a3a',-4,-9.5,1.5,1);
+    for(let i=0;i<(S.wine||0);i++)drawBottle(x+1.5+i*2.4,y-9,WINES[WINE_ORDER[i]],.7);
+    // her wine glass: on the table, lifted for a sip every few seconds
+    const sip=(t%6)>4.4,gx=sip?-5.5:-5,gy=sip?-22:-15.5;P('#2a1a1e',gx-.5,gy-.5,3,3);P('#f4f0f4',gx,gy,2,2.5);P('#8a1a3a',gx,gy+1,2,1.5);P('#ffffff',gx,gy,.5,1);P('#d8d4dc',gx+.75,gy+2.5,.5,1.5);P('#d8d4dc',gx,gy+4,2,.5);
+    if(sip)P('#d9a07a',gx-1,gy+2,1.5,1.5)}
   else{P('#ffffff',-5,-10,3,2);P('#ffffff',2,-10,3,2);P('#c0c8d0',-6,-9.5,.5,1.5);P('#c0c8d0',5.5,-9.5,.5,1.5)}}
 function drawChef(X,Y){const t=performance.now()/1000,P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);ctx.save();ctx.beginPath();ctx.rect(X-12,Y-30,24,28.5);ctx.clip();drawMan('ch','down',0,X,Y+12);ctx.restore();
   P('#2a1a1e',-4.5,-24,9,7);P('#ffffff',-4,-23.5,8,6);P('#ffffff',-5,-25,3,3);P('#ffffff',-1.5,-26,3,3);P('#ffffff',2,-25,3,3);P('#d8d8e0',-4,-18.5,8,1);
   for(let k=0;k<3;k++){const q=(t*.5+k/3)%1;ctx.globalAlpha=.5*(1-q);P('#ffffff',-9+k*1.5+Math.sin(q*6+k),-6-q*10,2,2);ctx.globalAlpha=1}}
-function drawSeated(X,Y,ld){const P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h),t=performance.now()/1000;
-  // chair back behind her
-  P('#2a1a1e',-10,2,3,18);P('#2a1a1e',7,2,3,18);P('#7a4826',-9.5,2.5,2,17);P('#7a4826',7.5,2.5,2,17);P('#a86a38',-9.5,2.5,2,1);P('#a86a38',7.5,2.5,2,1);P('#5a3420',-8,8,16,2);
-  ctx.save();ctx.beginPath();ctx.rect(X-12,Y-20,24,39.5);ctx.clip();drawMan('g2','down',0,X,Y+29);ctx.restore();
-  // wine glass: rests in her hand, and every few seconds she takes a sip
-  const sip=(t%6)>4.4,gx=sip?1.5:5,gy=sip?6:13;
-  P('#2a1a1e',gx-.5,gy-.5,3,3);P('#f4f0f4',gx,gy,2,2.5);P('#8a1a3a',gx,gy+1,2,1.5);P('#ffffff',gx,gy,.5,1);P('#d8d4dc',gx+.75,gy+2.5,.5,2);P('#d8d4dc',gx,gy+4.5,2,.5);
-  P('#dcaa84',gx+(sip?1.5:2),gy+2,1.5,1.5);
-  for(let i=0;i<(S.wine||0);i++)drawBottle(X-9+i*3.2,Y+24,WINES[WINE_ORDER[i]],.8)}
+// Sadhika, in profile on the left chair of her table, like the other diners
+function drawSadhika(x,y,t){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h),cx=-9;
+  P('#2a1a1e',cx-2.5,-13,5,13);P('#7a4826',cx-2,-12.5,4,5);P('#5a3420',cx-2,-7.5,4,1.5);P('#5a3420',cx-1.5,-6,1,6);P('#5a3420',cx+.5,-6,1,6);
+  ctx.save();ctx.beginPath();ctx.rect(x+cx-11,y-40,22,34);ctx.clip();drawMan('g2','right',0,x+cx,y+4);ctx.restore()}
 function drawBistroHouse(X,B,open){const P=(c,a,b,w,h)=>px(ctx,c,X+a,B+b,w,h),t=performance.now()/1000;
   P('rgba(0,0,0,.3)',-21,-1,42,4);
   // flat roof with a cornice
@@ -1064,7 +1063,7 @@ function studioUpdate(){
   if(pr.restart){SFX.sel();run(askRestart);return}
   if(pr.start){SFX.sel();run(startMenu);return}
   if(pr.a){const fx=ST.x+ST.dir[0],fy=ST.y+ST.dir[1];if(fx==LADY.x&&fy==LADY.y){run(()=>ladyTalk());return}
-    const t=roomAt(fx,fy);if('1234'.includes(t)&&RKIND=='resto')run(()=>pickWine(t));else if(t=='W')run(()=>say(['Waiter: Good evening! Can I get you anything? The chef recommends the pasta.','Waiter: Our sommelier keeps the bottles in the corners. Very fancy.','Waiter: Sadhika is a regular. She knows her wines!'][Math.floor(Math.random()*3)]));else if(t=='T')run(()=>say('A cozy table for two with a flickering candle.'));else if(t=='D')run(()=>ST.carry&&!S.solved[ST.k.i]?ladyTalk():say(ST.k.name+"'s table: a candle, a bowl of pasta and a bottle of red."));else if(t=='n')run(()=>say('A hockey net. Someone has scored a lot of goals here.'));else if(t=='b')run(()=>say('The players\' bench, with a few spare sticks and a water bottle.'));else if(t=='e')run(()=>say('A half-finished painting of the hedge maze, full of bright swirls.'));else if(t=='t')run(()=>say('Jars of paint in every color. Somebody has been busy.'));else if(t=='B'&&!S.solved[ST.k.i])run(()=>say('The back door is locked. '+ST.k.name+' has the key.'));return}
+    const t=roomAt(fx,fy);if('1234'.includes(t)&&RKIND=='resto')run(()=>pickWine(t));else if(t=='W')run(()=>say(['Waiter: Good evening! Can I get you anything? The chef recommends the pasta.','Waiter: Our sommelier keeps the bottles in the corners. Very fancy.','Waiter: Sadhika is a regular. She knows her wines!'][Math.floor(Math.random()*3)]));else if(t=='T')run(()=>say('A cozy table for two with a flickering candle.'));else if(t=='D')run(()=>ladyTalk());else if(t=='n')run(()=>say('A hockey net. Someone has scored a lot of goals here.'));else if(t=='b')run(()=>say('The players\' bench, with a few spare sticks and a water bottle.'));else if(t=='e')run(()=>say('A half-finished painting of the hedge maze, full of bright swirls.'));else if(t=='t')run(()=>say('Jars of paint in every color. Somebody has been busy.'));else if(t=='B'&&!S.solved[ST.k.i])run(()=>say('The back door is locked. '+ST.k.name+' has the key.'));return}
   const d=heldDir();if(!d)return;ST.dir=d;const nx=ST.x+d[0],ny=ST.y+d[1];
   if(roomAt(nx,ny)=='B'&&!S.solved[ST.k.i]){if(ST.bump--<=0){ST.bump=40;run(()=>say('The back door is locked. '+ST.k.name+' has the key.'))}return}
   if(!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0};if(RKIND=='rink'&&roomAt(ST.x,ST.y)=='.'&&roomAt(nx,ny)=='.')ST.mv.v=.17;ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(P.bump--<=0){SFX.bump();P.bump=14}}
@@ -1080,7 +1079,7 @@ async function wineTalk(k){const step=S.wine||0;
     await say(`${k.name}: Solve my four wine riddles, one at a time, and bring me each bottle. The bottles are in the corners of the room. Get all four and I will open the back door.`)}
   if(ST.carry){const w=ST.carry;ST.carry=null;
     if(w===WINE_ORDER[step]){S.wine=step+1;SFX.jingle([523,659,784]);await say(`${k.name}: Mmm, the ${WINES[w].name}! Perfect.`);
-      if(S.wine>=4){S.solved[k.i]=true;SFX.jingle([523,659,784,1046]);await say(`${k.name}: Cheers! That was the perfect tasting. The back door is open.`);
+      if(S.wine>=4){S.solved[k.i]=true;SFX.jingle([523,659,784,1046]);await say(`${k.name}: Cheers! That was the perfect tasting. The back door is open.`);if(S.solved.every(Boolean)){SFX.catch();await say(`${k.name}: And that was the last riddle! Okay, now proceed to the exit and claim your gift!`);await say('Somewhere far off, by the exit at the top right, something sparkles...')}
         await say(`The door swings open. (${S.solved.filter(Boolean).length} of 4 riddles solved)`);save();return}
       save();await say(`${k.name}: ${WINE_CLUES[S.wine]}`);return}
     S.mistakes++;SFX.jingle([392,330,262]);await say(`${k.name}: Oops, that is the ${WINES[w].name}! Not this one yet. I will put it back in its corner.`);await say(`${k.name}: ${WINE_CLUES[step]}`);return}
@@ -1088,7 +1087,7 @@ async function wineTalk(k){const step=S.wine||0;
 async function pickWine(t){const w=WINES[t];if((S.wine||0)>WINE_ORDER.indexOf(t)){await say(`The ${w.name} is already on ${ST.k.name}'s table.`);return}
   if(ST.carry===t){await say(`You put the ${w.name} back.`);ST.carry=null;return}
   if(ST.carry)await say(`You swap the ${WINES[ST.carry].name} for the ${w.name}.`);else await say(`You pick up the ${w.name}.`);ST.carry=t;SFX.sel()}
-async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags its tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
+async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags its tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(S.solved.every(Boolean)&&!S.gift?`${k.name}: What are you waiting for? Proceed to the exit and claim your gift!`:`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
     await wineTalk(k);ST.asked=true;return}
   if(S.solved[k.i]){await say(rk?`${k.name}: The back door is open. Come back for a skate any time!`:`${k.name}: The back door is open. Come back and paint with me any time!`);return}
   if(!S.met[k.i]){S.met[k.i]=true;await say(rk?`${k.name}: Hey! Welcome to the Bell Centre. Mind the ice, it's slippery.`:`${k.name}: Oh, a visitor! Welcome to my little paint studio.`);await say(`${k.name}: My back door leads deeper into the maze. Solve my riddle and I will unlock it for you.`)}
@@ -1113,7 +1112,7 @@ function drawStudio0(){ctx.fillStyle=RKIND=='resto'?'#2a1416':RKIND=='rink'?'#1e
   for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const t=ROOM[y][x],X=ox+x*16+8,Y=oy+y*16+15;
     if(t=='T')add(y,()=>drawBistroTable(X,Y,x+y));if('1234'.includes(t)&&RKIND=='resto')add(y,()=>drawWineStand(X,Y,t));if(t=='W')add(y,()=>drawWaiter(X,Y));if(t=='D')add(y,()=>drawBistroTable(X,Y,-1));if(t=='n')add(y,()=>drawNet(X,Y,x<6?-1:1));if(t=='b'&&roomAt(x-1,y)!='b')add(y,()=>drawBench(X,Y));if(t=='e')add(y,()=>drawEasel(X,Y,x+y));if(t=='p')add(y,()=>drawPot(X,Y));if(t=='t'&&roomAt(x-1,y)!='t')add(y,()=>drawPaintTable(X-8,Y))}
   const k=ST.k;const ld=(ui.text||ui.menu)&&Math.abs(ST.x-LADY.x)+Math.abs(ST.y-LADY.y)<=3?dirName([Math.sign(ST.x-LADY.x)||0,Math.abs(ST.x-LADY.x)>Math.abs(ST.y-LADY.y)?0:Math.sign(ST.y-LADY.y)]):'down';
-  if(RKIND=='resto'){add(.5,()=>drawChef(ox+37,oy+30));add(LADY.y,()=>drawSeated(ox+LADY.x*16+8,oy+LADY.y*16,ld))}else add(LADY.y,()=>{ctx.drawImage(blob(6,2),ox+LADY.x*16+2,oy+LADY.y*16+13);drawMan(ROOMS[RKIND].look,ld,0,ox+LADY.x*16+8,oy+LADY.y*16+14);if(RKIND=='rink'){const X=ox+LADY.x*16+8,Y=oy+LADY.y*16,P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1);P('#141418',-12,12,3,1.5)}});
+  if(RKIND=='resto'){add(.5,()=>drawChef(ox+37,oy+30));0}else add(LADY.y,()=>{ctx.drawImage(blob(6,2),ox+LADY.x*16+2,oy+LADY.y*16+13);drawMan(ROOMS[RKIND].look,ld,0,ox+LADY.x*16+8,oy+LADY.y*16+14);if(RKIND=='rink'){const X=ox+LADY.x*16+8,Y=oy+LADY.y*16,P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1);P('#141418',-12,12,3,1.5)}});
   if(S.solved[0]&&(ST.dfx!=ST.fx||ST.dfy!=ST.fy))add(ST.dfy,()=>{ctx.drawImage(blob(5,1),ox+ST.dfx*16+3,oy+ST.dfy*16+13);drawDog(dirName([Math.sign(ST.fx-ST.dfx),Math.sign(ST.fy-ST.dfy)||(ST.fx==ST.dfx?1:0)]),0,ox+ST.dfx*16+8,oy+ST.dfy*16+14)});
   const pose=ST.mv&&!ST.mv.slide?(ST.steps%2?1:2)*(ST.mv.t<.5?1:0):0;
   add(ST.fy+.01,()=>{ctx.drawImage(blob(6,2),ox+ST.fx*16+2,oy+ST.fy*16+13);if(PETT>0&&!ST.mv)drawPetter(dirName(ST.dir),ox+ST.fx*16+8,oy+ST.fy*16+14);else drawMan('player',dirName(ST.dir),pose,ox+ST.fx*16+8,oy+ST.fy*16+14);if(ST.carry)drawBottle(ox+ST.fx*16+8+(ST.dir[0]<0?-6:5),oy+ST.fy*16+3,WINES[ST.carry])});
@@ -1277,6 +1276,16 @@ function drawPetter(dir,x,y){const d=dir=='left'?[-1,0]:dir=='right'?[1,0]:dir==
   seg('#2a1a1e',.8);seg('#2c3a66',0);
   // hand: a little mitten resting on the dog's head
   P('#2a1a1e',hx-2.2+sd,hy-.4,4.4,3.4);P('#c88a60',hx-1.6+sd,hy,3.2,2.4);P('#e0a878',hx-1.2+sd,hy+.2,1.4,1)}
+// a wrapped present waiting in front of the exit once every riddle is solved
+function drawGift(x,y){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h),t=performance.now()/1000,b=Math.round(Math.abs(Math.sin(t*2.2))*1.5);
+  ctx.fillStyle='rgba(255,220,120,.22)';ctx.beginPath();ctx.arc(x,y-6,13+Math.sin(t*3)*1.5,0,TAU);ctx.fill();
+  P('rgba(0,0,0,.3)',-8,-1,16,3);
+  P('#2a1a1e',-7.5,-12-b,15,12.5);P('#c8283a',-7,-11.5-b,14,11.5);P('#e04656',-7,-11.5-b,14,1.5);P('#9a1a2a',-7,-1.5-b,14,1);
+  P('#2a1a1e',-8.5,-14.5-b,17,4);P('#d83444',-8,-14-b,16,3);P('#f06a78',-8,-14-b,16,1);
+  P('#f0c040',-1.2,-14-b,2.4,14);P('#fff0a0',-1.2,-14-b,.8,14);P('#f0c040',-7,-7-b,14,2);
+  // bow
+  P('#2a1a1e',-6,-19-b,5.5,5);P('#2a1a1e',.5,-19-b,5.5,5);P('#f0c040',-5.5,-18.5-b,4.5,4);P('#f0c040',1,-18.5-b,4.5,4);P('#b08a20',-4,-17-b,2,1.5);P('#b08a20',2,-17-b,2,1.5);P('#ffe070',-1.5,-17.5-b,3,3);
+  for(let k=0;k<4;k++){const a=t*1.5+k*1.57,r=11+Math.sin(t*4+k)*2,s=(Math.sin(t*6+k*2)+1)/2;ctx.globalAlpha=s;P('#fff6c0',Math.cos(a)*r-.5,-8+Math.sin(a)*r*.6-1.5,1,3);P('#fff6c0',Math.cos(a)*r-1.5,-8+Math.sin(a)*r*.6-.5,3,1);ctx.globalAlpha=1}}
 function worldUpdate(){
   if(!S.escaped)S.time++;
   if(pr.pet&&!busy&&!ui.text&&!ui.menu){const k=KEEP[0];{const tx=S.solved[0]?DG.x:k?k.x:S.x,ty=S.solved[0]?DG.y:k?k.y:S.y;petDog(Math.abs(tx-S.x)+Math.abs(ty-S.y)<=2&&(tx!=S.x||ty!=S.y),tx-S.x,ty-S.y,d=>{S.dir=d})}}
@@ -1293,6 +1302,7 @@ function worldUpdate(){
   if(!solid(nx,ny)){P.mv={fx:S.x,fy:S.y,tx:nx,ty:ny,t:0};if(DG.x!=S.x||DG.y!=S.y){DG.mv={fx:DG.x,fy:DG.y,tx:S.x,ty:S.y};DG.ang=dirAng([S.x-DG.x,S.y-DG.y])}else DG.mv={fx:DG.x,fy:DG.y,tx:S.x,ty:S.y,wait:1}}else{const kk=keeperAt(nx,ny);if(kk&&kk.studio){run(()=>enterStudio(kk));return}if(P.bump--<=0){SFX.bump();P.bump=14}}}
 function onStep(){
   reveal();
+  if(S.solved.every(Boolean)&&!S.gift&&S.y<=1&&(S.x==MW-3||S.x==MW-2)){run(claimGift);return}
   if(tileAt(S.x,S.y)=='E'){run(escape);return}
   // walking up to an unsolved keeper starts their riddle
   for(const k of KEEP)if(!k.studio&&!S.solved[k.i]&&Math.abs(k.x-S.x)+Math.abs(k.y-S.y)+Math.abs(k.gx-S.x)+Math.abs(k.gy-S.y)<=3&&!k.asked){k.asked=true;run(()=>riddle(k));return}
@@ -1363,7 +1373,12 @@ async function reshuffle(k){
   S.x=START.x;S.y=START.y;S.dir=[0,-1];buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();
   for(let i=30;i>=0;i--){fade=i/30;await wait(1)}fade=0;
   await say('You are back at the entrance of a brand new maze.'+(S.solved.some(Boolean)?' Gates you already opened stay open.':''));save()}
-async function escape(){S.escaped=true;save();SFX.jingle([523,659,784,1046,784,1046,1318]);
+async function claimGift(){S.gift=true;save();SFX.catch();shake=10;
+  await say('A wrapped present with a big gold bow, sitting right in front of the exit!');
+  await say('You pull the ribbon and lift the lid...');
+  await say(GIFT_TEXT)}
+const GIFT_TEXT='It is a gift just for you. Merry Christmas!';
+async function escape(){if(S.solved.every(Boolean)&&!S.gift)await claimGift();S.escaped=true;save();SFX.jingle([523,659,784,1046,784,1046,1318]);
   await say('You made it out of the maze!');mode='won';snow=[]}
 async function startMenu(){
   const i=await choose(['RESUME','RESTART','NEW MAZE'],{x:150,y:4,w:86,info:()=>{panel(4,4,138,54,1);
@@ -1377,7 +1392,7 @@ function fmtTime(f){const s=Math.floor(f/60);return Math.floor(s/60)+':'+String(
 async function newGame(skip){
   S=freshState();buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;save();
   if(skip){await say('A brand new maze grows up around you.');return}
-  await say('You step through the arch into the Evergrove hedge maze.');
+  await say('You step through the arch into the Mazie hedge maze.');
   await say('Somewhere on the far side is the way out. Four riddle keepers guard doors along the path. The first one is said to be very fluffy.');
   await say('Answer a riddle right and the keeper opens their door. Get it wrong and they will ask you another.');
   await say('Use the arrows to walk and A to talk. Press START for your progress. Good luck!')}
@@ -1411,6 +1426,7 @@ function drawWorld(){
     if(k.dog){if(!S.solved[0]){const hop=k.wag?Math.round(Math.abs(Math.sin(frame*.25))*3):0;add(Math.max(k.y,k.gy)*16+12.5,Math.max(k.y,k.gy),[X-13,Y-8,X+13,Y+14],()=>{ctx.drawImage(blob(4,1),X-4,Y+12);drawDog(kd,0,X,Y+13-hop)})}}
     else add(k.y*16+13,k.y,[X-10,Y-19,X+10,Y+14],()=>{ctx.drawImage(blob(6,2),X-6,Y+11);drawMan(k.look,kd,0,X,Y+14);if(k.look=='g1'){const P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1)}});
     if(k.gate<1){const gX=k.gx*TS+8-camX,gY=k.gy*TS-camY,o=k.gate;const gt=k.gy>k.y?gY-4:gY-30;add(k.gy*16+11,k.gy,[gX-14,gt,gX+14,gY+16],()=>{ctx.save();ctx.beginPath();ctx.rect(gX-14,gt,28,gY+16-gt);ctx.clip();stack('gate',k.gang,gX,gY+11+Math.round(o*24));ctx.restore()})}}
+  if(S.solved.every(Boolean)&&!S.gift){const gx=(MW-3)*TS+16-camX,gy=TS-camY;add(TS+12,1,[gx-12,gy-12,gx+12,gy+16],()=>drawGift(gx,gy+13))}
   const PX=Math.round(P.fx*TS+8-camX),PY=Math.round(P.fy*TS-camY);
   const pose=P.mv?(P.steps%2?1:2)*(P.mv.t<.5?1:0):0,pdir=dirName(S.dir),bob=P.mv&&P.mv.t>.2&&P.mv.t<.8?1:0;
   if(S.solved[0]&&(DG.fx!=P.fx||DG.fy!=P.fy)){const DX=Math.round(DG.fx*TS+8-camX),DY=Math.round(DG.fy*TS-camY),dp=DG.mv&&!DG.mv.wait?(P.steps%2?2:1)*(P.mv.t<.5?1:0):0,dd=vdir(DG.ang);
@@ -1456,7 +1472,7 @@ function drawTitleInner(won){
   if(won){ctx.fillStyle='#0b2219';ctx.fillText('ESCAPED!',22,20);ctx.fillStyle='#ffe27a';ctx.fillText('ESCAPED!',20,18);
     text('Time        '+fmtTime(S.time),20,44,'#fff3d6',null);text('Mistakes    '+S.mistakes,20,58,'#fff3d6',null);
     if(frame%60<40)text((matchMedia('(pointer:coarse)').matches?'A':'SPACE')+': NEW MAZE',20,94,'#ffe27a','#0b2219');return}
-  ctx.fillStyle='#0b2219';ctx.fillText('EVERGROVE',22,26);ctx.fillStyle='#fff3d6';ctx.fillText('EVERGROVE',20,24);
+  ctx.fillStyle='#0b2219';ctx.fillText('MAZIE',22,26);ctx.fillStyle='#fff3d6';ctx.fillText('MAZIE',20,24);
   text('the riddle maze',20,46,'#cfe8c8',null);
   if(frame%60<40&&!ui.menu)text(matchMedia('(pointer:coarse)').matches?'PRESS A':'PRESS SPACE',20,80,'#ffe27a','#0b2219');
   if(!ui.menu&&!ui.text){const c=matchMedia('(pointer:coarse)').matches;text(c?'':'arrows: walk',20,104,'#cfe8c8',null);text(c?'':'space: talk/ok  enter: menu',20,116,'#cfe8c8',null)}}
@@ -1483,14 +1499,31 @@ function update(){
 async function titleMenu(){const s=loadSave();
   const i=s?await choose(['CONTINUE','NEW MAZE'],{x:20,y:74,w:104,cancel:false}):1;
   if(i==0){applySave(s);mode='world';await say('Welcome back. The maze is just as you left it.')}else await newGame(false)}
-function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w=224,h=(c?124:138)+(HASSAVE?13:0),x=Math.floor((W-w)/2),y=HEROY>VH/2?Math.max(4,Math.floor(HEROY-50-h)):Math.min(VH-h-4,Math.floor(HEROY+16));
-  
-  ctx.save();ctx.translate(x,y);panel(0,0,w,h);
-  text('EVERGROVE',12,10,'#2a5a3a','#c8d8b8');text('the riddle maze',12,22,'#7a8a70',null);
-  ['Find the way out at the','top right of the maze.','Riddle keepers guard the','doors. Answer right and','they let you through.'].forEach((l,i)=>text(l,12,40+i*11));
-  text(c?'d-pad: walk   A: talk':'arrows: walk',12,99,'#5a4a3a',null);if(!c)text('space: talk  p: pet  r: restart',12,110,'#5a4a3a',null);
-  const by=c?112:124;if(frame%60<42)text(c?'TAP A TO START':'PRESS SPACE TO START',12,by,'#b03a3a',null);
-  if(HASSAVE)text(c?'B: new maze':'X: new maze',12,by+13,'#7a8a70',null);ctx.restore()}
+function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w=224,rows=c?1:2,h=88+rows*17+6+(HASSAVE?29:18),x=Math.floor((W-w)/2),y=HEROY>VH/2?Math.max(4,Math.floor(HEROY-50-h)):Math.min(VH-h-4,Math.floor(HEROY+16));
+  ctx.save();ctx.translate(x,y);
+  // card: dark outline, hedge-green frame, cream body, green header band
+  rrect(0,0,w,h,6);ctx.fillStyle='#1e2a22';ctx.fill();rrect(1,1,w-2,h-2,5);ctx.fillStyle='#3f8a52';ctx.fill();
+  rrect(3,3,w-6,h-6,4);ctx.fillStyle='#fffaf0';ctx.fill();
+  rrect(3,3,w-6,34,4);ctx.fillStyle='#2f6a44';ctx.fill();ctx.fillStyle='#2f6a44';ctx.fillRect(3,25,w-6,12);
+  for(let k=0;k<w-10;k+=8){ctx.fillStyle=k%16?'#3f8a52':'#4f9e60';ctx.beginPath();ctx.arc(7+k,37,4,0,Math.PI);ctx.fill()}
+  ctx.textBaseline='top';ctx.textAlign='center';ctx.font='16px "Press Start 2P", monospace';
+  ctx.fillStyle='#16301f';ctx.fillText('MAZIE',w/2+1,9);ctx.fillStyle='#fff3d6';ctx.fillText('MAZIE',w/2,8);
+  ctx.font=FONT;ctx.fillStyle='#bfe0b8';ctx.fillText('the riddle maze',w/2,27);
+  // little gold keys either side of the title
+  for(const sx of[w/2-58,w/2+50]){px(ctx,'#ffd23a',sx,12,4,4);px(ctx,'#2f6a44',sx+1.5,13.5,1,1);px(ctx,'#ffd23a',sx+4,13.5,5,1);px(ctx,'#ffd23a',sx+7,14.5,1,1.5)}
+  ['Find the exit, top right.','Keepers guard the doors:','solve their riddles!'].forEach((l,i)=>{ctx.fillStyle='#d8d0c0';ctx.fillText(l,w/2+1,49+i*12);ctx.fillStyle='#3a3a3a';ctx.fillText(l,w/2,48+i*12)});
+  ctx.textAlign='left';
+  // controls as keycaps
+  const cap=(cx,cy,lab,cw)=>{rrect(cx,cy+1,cw,13,3);ctx.fillStyle='#9a8e78';ctx.fill();rrect(cx,cy,cw,12,3);ctx.fillStyle='#efe6d2';ctx.fill();rrect(cx,cy,cw,12,3);ctx.strokeStyle='#5a4a3a';ctx.lineWidth=1;ctx.stroke();
+    if(lab=='<>'){const m=cx+cw/2,v=cy+6;ctx.fillStyle='#3a3a3a';for(const[a,b,r]of[[-9,0,0],[9,0,Math.PI],[-3,0,Math.PI/2],[3,0,-Math.PI/2]]){ctx.save();ctx.translate(m+a,v+b);ctx.rotate(r);ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(2,-2.5);ctx.lineTo(2,2.5);ctx.fill();ctx.restore()}}
+    else{ctx.fillStyle='#3a3a3a';ctx.textAlign='center';ctx.fillText(lab,cx+cw/2,cy+2.5);ctx.textAlign='left'}};
+  const lbl=(t,lx,ly)=>{ctx.fillStyle='#5a4a3a';ctx.fillText(t,lx,ly+2.5)};
+  const C=c?[[['<>',28,'walk'],['A',14,'talk']]]:[[['<>',28,'walk'],['SPACE',46,'talk']],[['P',14,'pet Chai'],['R',14,'restart']]];
+  C.forEach((row,r)=>row.forEach(([k,cw,t],ci)=>{const cx=14+ci*104,cy=88+r*17;cap(cx,cy,k,cw);lbl(t,cx+cw+5,cy)}));
+  const by=88+rows*17+6;ctx.fillStyle='#e8dcc4';ctx.fillRect(12,by-4,w-24,1);
+  ctx.textAlign='center';if(frame%60<42){ctx.fillStyle='#b03a3a';ctx.fillText(c?'TAP A TO START':'PRESS SPACE TO START',w/2,by+3)}
+  if(HASSAVE){ctx.fillStyle='#7a8a70';ctx.fillText(c?'B: new maze':'X: new maze',w/2,by+16)}
+  ctx.textAlign='left';ctx.restore()}
 function render(){
   ctx.setTransform(R,0,0,R,0,0);ctx.imageSmoothingEnabled=false;
   if(shake>0)ctx.setTransform(R,0,0,R,(shake--%4<2?2:-2)*R,0);
