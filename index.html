@@ -340,7 +340,7 @@ const RID=[
 const KNAMES=['Chai','Vineeta','Simon','Sadhika'];
 
 // ================= map =================
-const CW=18,CH=18,MW=CW*3+1,MH=CH*3+1,ct=c=>1+c*3,ct2=ct;
+const CW=20,CH=20,MW=CW*3+1,MH=CH*3+1,ct=c=>1+c*3,ct2=ct;
 const START={x:1,y:MH-1};
 let MAP,KEEP=[],SHOPS=[],DECOR=[],TREES=[];
 function genMap(seed){
@@ -1188,7 +1188,7 @@ function drawFog(camX,camY){const px=P.fx*TS+8-camX,py=P.fy*TS+4-camY,m=Math.min
     ctx.beginPath();ctx.ellipse(px+Math.cos(a)*rr,py+Math.sin(a)*rr*.7,m*.22,m*.08,a,0,TAU);ctx.fill()}ctx.restore()}
 
 // ================= state =================
-const KEY='evergrove-maze-v3';
+const KEY='evergrove-maze-v4';
 function freshState(){return{seed:Math.floor(Math.random()*1e9),x:START.x,y:START.y,dir:[0,-1],solved:[false,false,false,false],met:[false,false,false,false],
   riddle:[],used:[],mistakes:0,bv:2,shuffles:0,time:0,started:false,escaped:false}}
 let S=freshState();
@@ -1376,8 +1376,8 @@ async function reshuffle(k){
 async function claimGift(){S.gift=true;save();SFX.catch();shake=10;
   await say('A wrapped present with a big gold bow, sitting right in front of the exit!');
   await say('You pull the ribbon and lift the lid...');
-  await say(GIFT_TEXT)}
-const GIFT_TEXT='It is a gift just for you. Merry Christmas!';
+  for(const l of GIFT_TEXT)await say(l)}
+const GIFT_TEXT=['It is a gift just for you. Merry Christmas!'];
 async function escape(){if(S.solved.every(Boolean)&&!S.gift)await claimGift();S.escaped=true;save();SFX.jingle([523,659,784,1046,784,1046,1318]);
   await say('You made it out of the maze!');mode='won';snow=[]}
 async function startMenu(){
