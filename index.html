@@ -1100,7 +1100,7 @@ async function wineTalk(k){const step=S.wine||0;
 async function pickWine(t){const w=WINES[t];if((S.wine||0)>WINE_ORDER.indexOf(t)){await say(`The ${w.name} is already on ${ST.k.name}'s table.`);return}
   if(ST.carry===t){await say(`You put the ${w.name} back.`);ST.carry=null;return}
   if(ST.carry)await say(`You swap the ${WINES[ST.carry].name} for the ${w.name}.`);else await say(`You pick up the ${w.name}.`);ST.carry=t;SFX.sel()}
-async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags its tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(S.solved.every(Boolean)&&!S.gift?`${k.name}: What are you waiting for? Your gift is in the bottom right corner of the maze!`:`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
+async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags her tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(S.solved.every(Boolean)&&!S.gift?`${k.name}: What are you waiting for? Your gift is in the bottom right corner of the maze!`:`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
     await wineTalk(k);ST.asked=true;return}
   if(S.solved[k.i]){await say(rk?`${k.name}: The back door is open. Come back for a skate any time!`:RKIND=='library'?`${k.name}: The back door is open. Come back and borrow a book any time!`:`${k.name}: The back door is open. Come back and paint with me any time!`);return}
   if(!S.met[k.i]){S.met[k.i]=true;await say(rk?`${k.name}: Hey! Welcome to the Bell Centre. Mind the ice, it's slippery.`:(RKIND=='library'?`${k.name}: Shh... oh, hello! Welcome to my library. Mind the quiet.`:`${k.name}: Oh, a visitor! Welcome to my little paint studio.`));await say(`${k.name}: My back door leads deeper into the maze. Solve my riddle and I will unlock it for you.`)}
@@ -1410,8 +1410,8 @@ async function riddle(k,again){
   if(S.riddle[k.i]==null||(k.i==2)!=(S.riddle[k.i]>=100)){S.riddle[k.i]=pickRiddle(k);save()}
   const r=S.riddle[k.i]>=100?HRID[S.riddle[k.i]-100]:RID[S.riddle[k.i]];
   if(again){if(k.dog)await say('The scroll reads: '+r.q)}
-  else if(k.dog){if(!S.met[0]){S.met[0]=true;await say('Chai, a curly goldendoodle, sits right in the path, blocking a little wooden door. Its tail thumps the ground.');
-      await say('It drops a rolled-up scroll at your feet and tilts its head. Looks like it wants an answer!')}
+  else if(k.dog){if(!S.met[0]){S.met[0]=true;await say('Chai, a curly goldendoodle, sits right in the path, blocking a little wooden door. Her tail thumps the ground.');
+      await say('She drops a rolled-up scroll at your feet and tilts her head. Looks like she wants an answer!')}
     else await say('Chai wags hopefully and nudges the scroll toward you again.');
     await say('The scroll reads: '+r.q)}
   else if(!S.met[k.i]){S.met[k.i]=true;await say(k.i==2?`${k.name}: Hey! Welcome to my rink. Mind the ice, it's slippery.`:`${k.name}: Halt, traveler! Nobody passes my door without answering a riddle.`);await say(`${k.name}: Answer right and the door opens. Answer wrong and I will try you with another one.`)}
@@ -1421,12 +1421,12 @@ async function riddle(k,again){
   {const L=wrap(r.q);ui.prompt=L.length<=2?L:['Pick your answer.']}
   const c=await choose(opts,{x:236-(Math.max(...opts.map(o=>o.length))*8+30),y:4});
   ui.prompt=null;
-  if(c<0){await say(k.dog?'Chai lies down to wait. It is not going anywhere.':`${k.name}: Take your time. I will be right here.`);k.asked=false;return}
+  if(c<0){await say(k.dog?'Chai lies down to wait. She is not going anywhere.':`${k.name}: Take your time. I will be right here.`);k.asked=false;return}
   if(k.dog){if(opts[c]===r.a){S.solved[0]=true;SFX.jingle([523,659,784,1046]);k.wag=1;
       await say('WOOF! Chai spins in a happy circle.');for(let i=0;i<=24;i++){k.gate=i/24;await wait(1)}
       DG.x=DG.fx=k.x;DG.y=DG.fy=k.y;DG.mv=null;DG.ang=dirAng([S.x-k.x,S.y-k.y]);k.wag=0;
-      await say('The door swings open, and Chai trots over to your side. It will follow you from now on! (1 of 4 riddles solved)');save();return}
-    S.mistakes++;SFX.jingle([392,330,262]);await say('Chai whimpers and covers its nose with a paw... then nudges a different scroll toward you.');await newRiddle(k);return}
+      await say('The door swings open, and Chai trots over to your side. She will follow you from now on! (1 of 4 riddles solved)');save();return}
+    S.mistakes++;SFX.jingle([392,330,262]);await say('Chai whimpers and covers her nose with a paw... then nudges a different scroll toward you.');await newRiddle(k);return}
   if(opts[c]===r.a){S.solved[k.i]=true;SFX.jingle([523,659,784,1046]);
     await say(`${k.name}: Correct! Well done.`);
     for(let i=0;i<=24;i++){k.gate=i/24;await wait(1)}
