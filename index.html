@@ -347,6 +347,9 @@ const RID=[
   {q:'What gets bigger the more you take away from it?',a:'A hole',w:['A pile','A shadow']},
 ];
 const KNAMES=['Chai','Vineeta','Simon','Sadhika'];
+// who you play: Jaideep (default) or Vineeta. The other one becomes the second keeper.
+const HEROLOOK=()=>S&&S.hero=='vineeta'?'w0':'player';
+const ALTV=()=>S&&S.hero=='vineeta';
 
 // ================= map =================
 const CW=20,CH=20,MW=CW*3+1,MH=CH*3+1,ct=c=>1+c*3,ct2=ct;
@@ -872,13 +875,14 @@ function drawParkSign(x,y){px(ctx,'#2a1a1e',x-1,y-12,3,13);px(ctx,'#8a5430',x-.5
 // ================= paint studio (walk-in interior) =================
 const ROOMS={studio:{grid:["############","#####BB#####","#..........#","#.e......e.#","#..........#","#tt......e.#","#..........#","#p........p#","#####FF#####"],lady:{x:7,y:3},look:'w0',title:'PAINT STUDIO'},
   rink:{grid:["############","#####BB#####","#..........#","#..........#","#n........n#","#..........#","#..........#","#bb......bb#","#####FF#####"],lady:{x:7,y:4},look:'g1',title:'BELL CENTRE'},
+  library:{grid:["############","#####BB#####","#..........#","#SS......SS#","#..........#","#SS.L..L.SS#","#..........#","#p........G#","#####FF#####"],lady:{x:7,y:3},look:'player',title:'THE LIBRARY'},
   resto:{grid:["############","#####BB#####","#1........2#","#.T......T.#","#..........#","#.T....D.W.#","#..........#","#3........4#","#####FF#####"],lady:{x:6,y:5},look:'g2',title:'THE BISTRO'}};
 let ROOM=ROOMS.studio.grid,RKIND='studio';const RW=12,RH=9,LADY={x:7,y:3},ROOMBGS={};
 const ST={x:5,y:7,fx:5,fy:7,dir:[0,-1],mv:null,steps:0,dx:5,dy:8,dfx:5,dfy:8,dmv:null,k:null,asked:false,bump:0};
 let ROOMBG=null;
 function roomAt(x,y){return y<0||x<0||y>=RH||x>=RW?'#':ROOM[y][x]}
-function roomSolid(x,y){const t=roomAt(x,y);if('#etpnbTDW1234'.includes(t))return true;if(x==LADY.x&&y==LADY.y)return true;if(t=='B'&&!(ST.k&&S.solved[ST.k.i]))return true;return false}
-function buildRoomBG(){if(RKIND=='resto'){ROOMBG=ROOMBGS.resto||(ROOMBGS.resto=buildBistroBG());return}if(RKIND=='rink'){ROOMBG=ROOMBGS.rink||(ROOMBGS.rink=buildRinkBG());return}if(ROOMBGS.studio){ROOMBG=ROOMBGS.studio;return}const c=document.createElement('canvas');c.width=RW*16*Q;c.height=RH*16*Q;const g=c.getContext('2d');g.scale(Q,Q);
+function roomSolid(x,y){const t=roomAt(x,y);if('#etpnbTDW1234SLG'.includes(t))return true;if(x==LADY.x&&y==LADY.y)return true;if(t=='B'&&!(ST.k&&S.solved[ST.k.i]))return true;return false}
+function buildRoomBG(){if(RKIND=='library'){ROOMBG=ROOMBGS.library||(ROOMBGS.library=buildLibraryBG());return}if(RKIND=='resto'){ROOMBG=ROOMBGS.resto||(ROOMBGS.resto=buildBistroBG());return}if(RKIND=='rink'){ROOMBG=ROOMBGS.rink||(ROOMBGS.rink=buildRinkBG());return}if(ROOMBGS.studio){ROOMBG=ROOMBGS.studio;return}const c=document.createElement('canvas');c.width=RW*16*Q;c.height=RH*16*Q;const g=c.getContext('2d');g.scale(Q,Q);
   for(let y=2;y<RH-1;y++)for(let x=1;x<RW-1;x++){const X=x*16,Y=y*16;
     for(let p=0;p<4;p++){const tone=['#b07a48','#a06c3e','#bc8652','#a87444'][(p+y*2+Math.floor(hash(x,y*4+p,600)*2))%4];px(g,tone,X,Y+p*4,16,4);px(g,'#7a4c2a',X,Y+p*4+3.5,16,HS);
       const sx=Math.floor(hash(x,y*4+p,601)*12);px(g,'#6a4024',X+sx,Y+p*4,HS,4);for(let k=0;k<3;k++)px(g,'#c89462',X+hash(x*7+k,y*4+p,602)*15,Y+p*4+1+hash(x,y*9+k,603)*2,1.5,HS)}}
@@ -1072,7 +1076,7 @@ function studioUpdate(){
   if(pr.restart){SFX.sel();run(askRestart);return}
   if(pr.start){SFX.sel();run(startMenu);return}
   if(pr.a){const fx=ST.x+ST.dir[0],fy=ST.y+ST.dir[1];if(fx==LADY.x&&fy==LADY.y){run(()=>ladyTalk());return}
-    const t=roomAt(fx,fy);if('1234'.includes(t)&&RKIND=='resto')run(()=>pickWine(t));else if(t=='W')run(()=>say(['Waiter: Good evening! Can I get you anything? The chef recommends the pasta.','Waiter: Our sommelier keeps the bottles in the corners. Very fancy.','Waiter: Sadhika is a regular. She knows her wines!'][Math.floor(Math.random()*3)]));else if(t=='T')run(()=>say('A cozy table for two with a flickering candle.'));else if(t=='D')run(()=>ladyTalk());else if(t=='n')run(()=>say('A hockey net. Someone has scored a lot of goals here.'));else if(t=='b')run(()=>say('The players\' bench, with a few spare sticks and a water bottle.'));else if(t=='e')run(()=>say('A half-finished painting of the hedge maze, full of bright swirls.'));else if(t=='t')run(()=>say('Jars of paint in every color. Somebody has been busy.'));else if(t=='B'&&!S.solved[ST.k.i])run(()=>say('The back door is locked. '+ST.k.name+' has the key.'));return}
+    const t=roomAt(fx,fy);if('1234'.includes(t)&&RKIND=='resto')run(()=>pickWine(t));else if(t=='W')run(()=>say(['Waiter: Good evening! Can I get you anything? The chef recommends the pasta.','Waiter: Our sommelier keeps the bottles in the corners. Very fancy.','Waiter: Sadhika is a regular. She knows her wines!'][Math.floor(Math.random()*3)]));else if(t=='T')run(()=>say('A cozy table for two with a flickering candle.'));else if(t=='D')run(()=>ladyTalk());else if(t=='n')run(()=>say('A hockey net. Someone has scored a lot of goals here.'));else if(t=='b')run(()=>say('The players\' bench, with a few spare sticks and a water bottle.'));else if(t=='S')run(()=>say(['Shelves full of books: mysteries, poems, and a whole row of atlases.','A dusty book on hedge mazes. Someone has underlined the word "riddle".','Cookbooks, travel guides and a very old dictionary.'][Math.floor(Math.random()*3)]));else if(t=='L')run(()=>say('A reading table with a green lamp and an open book. Someone was in the middle of a chapter.'));else if(t=='G')run(()=>say('An old globe. You give it a spin.'));else if(t=='e')run(()=>say('A half-finished painting of the hedge maze, full of bright swirls.'));else if(t=='t')run(()=>say('Jars of paint in every color. Somebody has been busy.'));else if(t=='B'&&!S.solved[ST.k.i])run(()=>say('The back door is locked. '+ST.k.name+' has the key.'));return}
   const d=heldDir();if(!d)return;ST.dir=d;const nx=ST.x+d[0],ny=ST.y+d[1];
   if(roomAt(nx,ny)=='B'&&!S.solved[ST.k.i]){if(ST.bump--<=0){ST.bump=40;run(()=>say('The back door is locked. '+ST.k.name+' has the key.'))}return}
   if(!roomSolid(nx,ny)){ST.mv={fx:ST.x,fy:ST.y,tx:nx,ty:ny,t:0};if(RKIND=='rink'&&roomAt(ST.x,ST.y)=='.'&&roomAt(nx,ny)=='.')ST.mv.v=.17;ST.dmv={fx:ST.dx,fy:ST.dy,tx:ST.x,ty:ST.y}}else if(P.bump--<=0){SFX.bump();P.bump=14}}
@@ -1098,15 +1102,15 @@ async function pickWine(t){const w=WINES[t];if((S.wine||0)>WINE_ORDER.indexOf(t)
   if(ST.carry)await say(`You swap the ${WINES[ST.carry].name} for the ${w.name}.`);else await say(`You pick up the ${w.name}.`);ST.carry=t;SFX.sel()}
 async function ladyTalk(){const k=ST.k,rk=RKIND=='rink';if(S.solved[0]){DOGWAG=180;if(!S.met[k.i]){DOGHEART=90;await say(`Chai spots ${k.name} and wags its tail like crazy! They know each other.`)}}if(RKIND=='resto'){if(S.solved[k.i]){await say(S.solved.every(Boolean)&&!S.gift?`${k.name}: What are you waiting for? Your gift is in the bottom right corner of the maze!`:`${k.name}: Cheers! The way out is right through that back door. Go find it!`);return}
     await wineTalk(k);ST.asked=true;return}
-  if(S.solved[k.i]){await say(rk?`${k.name}: The back door is open. Come back for a skate any time!`:`${k.name}: The back door is open. Come back and paint with me any time!`);return}
-  if(!S.met[k.i]){S.met[k.i]=true;await say(rk?`${k.name}: Hey! Welcome to the Bell Centre. Mind the ice, it's slippery.`:`${k.name}: Oh, a visitor! Welcome to my little paint studio.`);await say(`${k.name}: My back door leads deeper into the maze. Solve my riddle and I will unlock it for you.`)}
+  if(S.solved[k.i]){await say(rk?`${k.name}: The back door is open. Come back for a skate any time!`:RKIND=='library'?`${k.name}: The back door is open. Come back and borrow a book any time!`:`${k.name}: The back door is open. Come back and paint with me any time!`);return}
+  if(!S.met[k.i]){S.met[k.i]=true;await say(rk?`${k.name}: Hey! Welcome to the Bell Centre. Mind the ice, it's slippery.`:(RKIND=='library'?`${k.name}: Shh... oh, hello! Welcome to my library. Mind the quiet.`:`${k.name}: Oh, a visitor! Welcome to my little paint studio.`));await say(`${k.name}: My back door leads deeper into the maze. Solve my riddle and I will unlock it for you.`)}
   await riddle(k,true);ST.asked=S.solved[k.i]}
 async function enterStudio(k){SFX.sel();for(let i=0;i<=16;i++){fade=i/16;await wait(1)}
   const back=!(S.x>=ct(k.ax)&&S.x<=ct(k.ax)+1&&S.y>=ct(k.ay)&&S.y<=ct(k.ay)+1);
-  ST.k=k;ST.asked=false;ST.carry=null;RKIND=k.i==2?'rink':k.i==3?'resto':'studio';const RD=ROOMS[RKIND];ROOM=RD.grid;LADY.x=RD.lady.x;LADY.y=RD.lady.y;ROOMBG=null;if(back){ST.x=5;ST.y=2;ST.dir=[0,1]}else{ST.x=5;ST.y=7;ST.dir=[0,-1]}ST.fx=ST.x;ST.fy=ST.y;ST.mv=null;
+  ST.k=k;ST.asked=false;ST.carry=null;RKIND=k.i==2?'rink':k.i==3?'resto':ALTV()?'library':'studio';const RD=ROOMS[RKIND];ROOM=RD.grid;LADY.x=RD.lady.x;LADY.y=RD.lady.y;ROOMBG=null;if(back){ST.x=5;ST.y=2;ST.dir=[0,1]}else{ST.x=5;ST.y=7;ST.dir=[0,-1]}ST.fx=ST.x;ST.fy=ST.y;ST.mv=null;
   ST.dx=ST.dfx=back?6:6;ST.dy=ST.dfy=back?2:7;ST.dmv=null;if(!ROOMBG)buildRoomBG();mode='studio';
   for(let i=16;i>=0;i--){fade=i/16;await wait(1)}fade=0;
-  if(!S.met[k.i])await say(RKIND=='resto'?'Soft music, candlelight and the clink of glasses. Someone at a corner table waves you over.':RKIND=='rink'?'Cold air hits your face. The Bell Centre crowd roars as you step onto the ice!':'The studio smells of fresh paint. Canvases are everywhere!')}
+  if(!S.met[k.i])await say(RKIND=='resto'?'Soft music, candlelight and the clink of glasses. Someone at a corner table waves you over.':RKIND=='rink'?'Cold air hits your face. The Bell Centre crowd roars as you step onto the ice!':RKIND=='library'?'It is quiet in here. Tall shelves full of books, and the smell of old pages.':'The studio smells of fresh paint. Canvases are everywhere!')}
 async function leaveStudio(back){const k=ST.k;for(let i=0;i<=16;i++){fade=i/16;await wait(1)}
   const sx=back?-k.face[0]:k.face[0],sy=back?-k.face[1]:k.face[1];
   S.x=k.x+sx;S.y=k.y+sy;S.dir=[sx,sy];P.fx=S.x;P.fy=S.y;P.mv=null;DG.x=DG.fx=S.x;DG.y=DG.fy=S.y;DG.mv=null;mode='world';reveal();save();
@@ -1119,15 +1123,69 @@ function drawStudio0(){ctx.fillStyle=RKIND=='resto'?'#2a1416':RKIND=='rink'?'#1e
   drawBackDoor(ox+5*16,oy+16,S.solved[ST.k?ST.k.i:1]);
   const L=[];const add=(fy,fn)=>L.push({fy,fn});
   for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const t=ROOM[y][x],X=ox+x*16+8,Y=oy+y*16+15;
-    if(t=='T')add(y,()=>drawBistroTable(X,Y,x+y));if('1234'.includes(t)&&RKIND=='resto')add(y,()=>drawWineStand(X,Y,t));if(t=='W')add(y,()=>drawWaiter(X,Y));if(t=='D')add(y,()=>drawBistroTable(X,Y,-1));if(t=='n')add(y,()=>drawNet(X,Y,x<6?-1:1));if(t=='b'&&roomAt(x-1,y)!='b')add(y,()=>drawBench(X,Y));if(t=='e')add(y,()=>drawEasel(X,Y,x+y));if(t=='p')add(y,()=>drawPot(X,Y));if(t=='t'&&roomAt(x-1,y)!='t')add(y,()=>drawPaintTable(X-8,Y))}
+    if(t=='T')add(y,()=>drawBistroTable(X,Y,x+y));if('1234'.includes(t)&&RKIND=='resto')add(y,()=>drawWineStand(X,Y,t));if(t=='W')add(y,()=>drawWaiter(X,Y));if(t=='D')add(y,()=>drawBistroTable(X,Y,-1));if(t=='n')add(y,()=>drawNet(X,Y,x<6?-1:1));if(t=='b'&&roomAt(x-1,y)!='b')add(y,()=>drawBench(X,Y));if(t=='e')add(y,()=>drawEasel(X,Y,x+y));if(t=='S'&&roomAt(x-1,y)!='S')add(y,()=>drawBookcase(X-8,Y,x*7+y));if(t=='L')add(y,()=>drawReadLamp(X,Y));if(t=='G')add(y,()=>drawGlobe(X,Y));if(t=='p')add(y,()=>drawPot(X,Y));if(t=='t'&&roomAt(x-1,y)!='t')add(y,()=>drawPaintTable(X-8,Y))}
   const k=ST.k;const ld=(ui.text||ui.menu)&&Math.abs(ST.x-LADY.x)+Math.abs(ST.y-LADY.y)<=3?dirName([Math.sign(ST.x-LADY.x)||0,Math.abs(ST.x-LADY.x)>Math.abs(ST.y-LADY.y)?0:Math.sign(ST.y-LADY.y)]):'down';
-  if(RKIND=='resto'){add(.5,()=>drawChef(ox+37,oy+30));0}else add(LADY.y,()=>{ctx.drawImage(blob(6,2),ox+LADY.x*16+2,oy+LADY.y*16+13);drawMan(ROOMS[RKIND].look,ld,0,ox+LADY.x*16+8,oy+LADY.y*16+14);if(RKIND=='rink'){const X=ox+LADY.x*16+8,Y=oy+LADY.y*16,P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1);P('#141418',-12,12,3,1.5)}});
+  if(RKIND=='resto'){add(.5,()=>drawChef(ox+37,oy+30));0}else add(LADY.y,()=>{ctx.drawImage(blob(6,2),ox+LADY.x*16+2,oy+LADY.y*16+13);drawMan(RKIND=='studio'||RKIND=='library'?ST.k.look:ROOMS[RKIND].look,ld,0,ox+LADY.x*16+8,oy+LADY.y*16+14);if(RKIND=='rink'){const X=ox+LADY.x*16+8,Y=oy+LADY.y*16,P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1);P('#141418',-12,12,3,1.5)}});
   if(S.solved[0]&&(ST.dfx!=ST.fx||ST.dfy!=ST.fy))add(ST.dfy,()=>{ctx.drawImage(blob(5,1),ox+ST.dfx*16+3,oy+ST.dfy*16+13);drawDog(dirName([Math.sign(ST.fx-ST.dfx),Math.sign(ST.fy-ST.dfy)||(ST.fx==ST.dfx?1:0)]),0,ox+ST.dfx*16+8,oy+ST.dfy*16+14)});
   const pose=ST.mv&&!ST.mv.slide?(ST.steps%2?1:2)*(ST.mv.t<.5?1:0):0;
-  add(ST.fy+.01,()=>{ctx.drawImage(blob(6,2),ox+ST.fx*16+2,oy+ST.fy*16+13);if(PETT>0&&!ST.mv)drawPetter(dirName(ST.dir),ox+ST.fx*16+8,oy+ST.fy*16+14);else drawMan('player',dirName(ST.dir),pose,ox+ST.fx*16+8,oy+ST.fy*16+14);if(ST.carry)drawBottle(ox+ST.fx*16+8+(ST.dir[0]<0?-6:5),oy+ST.fy*16+3,WINES[ST.carry])});
+  add(ST.fy+.01,()=>{ctx.drawImage(blob(6,2),ox+ST.fx*16+2,oy+ST.fy*16+13);if(PETT>0&&!ST.mv)drawPetter(dirName(ST.dir),ox+ST.fx*16+8,oy+ST.fy*16+14);else drawMan(HEROLOOK(),dirName(ST.dir),pose,ox+ST.fx*16+8,oy+ST.fy*16+14);if(ST.carry)drawBottle(ox+ST.fx*16+8+(ST.dir[0]<0?-6:5),oy+ST.fy*16+3,WINES[ST.carry])});
   L.sort((a,b)=>a.fy-b.fy);for(const o of L)o.fn();
   ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ox+96,oy+40,10,ox+96,oy+60,140);g.addColorStop(0,RKIND=='resto'?'rgba(255,190,120,.22)':RKIND=='rink'?'rgba(200,230,255,.16)':'rgba(255,220,160,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
-  ctx.font='8px "Press Start 2P", monospace';const ttl=ROOMS[RKIND].title;text(ttl,ox+96-ttl.length*4,oy-10+4,RKIND=='resto'?'#ffe0c0':RKIND=='rink'?'#d8ecff':'#f0d8ff','#2a1a2a')}
+  ctx.font='8px "Press Start 2P", monospace';const ttl=ROOMS[RKIND].title;text(ttl,ox+96-ttl.length*4,oy-10+4,RKIND=='resto'?'#ffe0c0':RKIND=='rink'?'#d8ecff':RKIND=='library'?'#f0e4c0':'#f0d8ff','#2a1a2a')}
+const BOOKC=['#8a2a2a','#2a4a7a','#3a6a3a','#c89a3a','#6a3a7a','#2a6a6a','#a8502a','#d8c8a0'];
+function drawBookRow(g,x,y,w,h,seed){let cx=x;let k=0;while(cx<x+w-1){const bw=1.5+hash(seed,k,700)*1.5,bh=h-hash(seed,k,701)*2,c=BOOKC[Math.floor(hash(seed,k,702)*BOOKC.length)];
+  if(cx+bw>x+w)break;px(g,c,cx,y+h-bh,bw,bh);px(g,'rgba(255,255,255,.25)',cx,y+h-bh,HS,bh);px(g,'#e8c060',cx+.2,y+h-bh+1,bw-.4,HS);cx+=bw+.3;k++}}
+function buildLibraryBG(){const c=document.createElement('canvas');c.width=RW*16*Q;c.height=RH*16*Q;const g=c.getContext('2d');g.scale(Q,Q);const P=(col,x,y,w,h)=>px(g,col,x,y,w,h);
+  P('#1e1410',0,0,RW*16,RH*16);
+  // dark oak floor
+  for(let y=2;y<RH-1;y++)for(let x=1;x<RW-1;x++){const X=x*16,Y=y*16;for(let p=0;p<4;p++){const tone=['#6a4428','#5e3c22','#74492c','#644024'][(p+y*2+Math.floor(hash(x,y*4+p,610)*2))%4];P(tone,X,Y+p*4,16,4);P('#3e2614',X,Y+p*4+3.5,16,HS);P('#3e2614',X+Math.floor(hash(x,y*4+p,611)*12),Y+p*4,HS,4)}}
+  // long green runner rug
+  P('#1e3a28',5*16+1,32,30,(RH-3)*16);P('#2e5a3a',5*16+3,32,26,(RH-3)*16);for(let y=36;y<(RH-1)*16;y+=10){P('#c8a050',5*16+5,y,22,HS);P('#c8a050',5*16+15,y-3,2,6)}
+  // back wall: floor-to-ceiling bookshelves
+  P('#140c08',0,0,RW*16,8);P('#3a2414',0,8,RW*16,22);
+  for(const[a,b]of[[14,62],[114,178]]){P('#2a1a10',a,8,b-a,22);for(let r=0;r<3;r++){P('#1e120a',a+1,9+r*7,b-a-2,6);drawBookRow(g,a+1.5,9+r*7,b-a-3,6,a*3+r);P('#6a4428',a,15+r*7,b-a,1)}}
+  // wall clock and a framed map
+  P('#2a1a10',73,10,10,10);P('#f4ecd8',74,11,8,8);P('#2a1a10',77.6,12,.8,3.5);P('#2a1a10',78,14.6,2.5,.8);P('#c8a050',73,10,10,HS);
+  P('#2a1a10',96,11,14,10);P('#e8d8b0',97,12,12,8);P('#7a9a6a',98,13,4,3);P('#7a9a6a',103,15,5,3);P('#6a8ab0',101,17,3,2);
+  P('#4a2e1a',0,27,RW*16,3);P('#6a4428',0,27,RW*16,1);
+  // side walls and front
+  P('#2a1a10',0,8,16,RH*16);P('#2a1a10',(RW-1)*16,8,16,RH*16);P('#4a3020',12,8,4,RH*16-16);P('#4a3020',(RW-1)*16,8,4,RH*16-16);
+  P('#2a1a10',0,(RH-1)*16,RW*16,16);P('#4a3020',0,(RH-1)*16,RW*16,3);
+  P('#6a4428',5*16,(RH-1)*16,32,16);P('#2e5a3a',5*16+4,(RH-1)*16+4,24,9);P('#c8a050',5*16+6,(RH-1)*16+6,20,1);
+  return c}
+// free-standing two-wide bookcase
+function drawBookcase(x,y,seed){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);P('rgba(0,0,0,.3)',-1,-1,34,3);
+  P('#1e120a',0,-30,32,30);P('#5e3c22',1,-29,30,28);P('#74492c',1,-29,30,1.5);
+  for(let r=0;r<3;r++){P('#2a1a10',2.5,-26+r*8.5,27,7);drawBookRow(ctx,3+x,-26+r*8.5+y,26,7,seed*5+r);P('#74492c',2,-19+r*8.5,28,1.5)}
+  P('#3e2614',1,-2,30,2)}
+function drawReadLamp(x,y){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);P('rgba(0,0,0,.25)',-8,-1,16,3);
+  P('#1e120a',-7.5,-11,15,9);P('#6a4428',-7,-10.5,14,4);P('#4e3018',-7,-6.5,14,3);P('#3e2614',-6,-3,2,3);P('#3e2614',4,-3,2,3);
+  P('#f4ecd8',-6,-11.5,6,2.5);P('#e8dcc4',-3.2,-11.5,.5,2.5);P('#2a2a2a',-5,-11,1.5,.4);P('#2a2a2a',-2,-11,1.5,.4);
+  P('#c8a050',3,-12,1,1);P('#c8a050',3.3,-16,.5,4);P('#1e4a2a',1,-18.5,5,3);P('#2e6a3a',1,-18.5,5,1);P('#fff2b0',1.5,-15.6,4,.6);
+  ctx.fillStyle='rgba(255,230,150,.2)';ctx.beginPath();ctx.arc(x+3.5,y-14,8,0,TAU);ctx.fill()}
+function drawGlobe(x,y){const P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h),t=performance.now()/1000;P('rgba(0,0,0,.25)',-5,-1,10,2);
+  P('#3e2614',-3,-2,6,2);P('#3e2614',-.5,-8,1,6);ctx.fillStyle='#1e120a';ctx.beginPath();ctx.arc(x,y-13,6,0,TAU);ctx.fill();ctx.fillStyle='#4a7ab0';ctx.beginPath();ctx.arc(x,y-13,5.3,0,TAU);ctx.fill();
+  const o=(t*2)%10;ctx.save();ctx.beginPath();ctx.arc(x,y-13,5.3,0,TAU);ctx.clip();for(const[a,b,w,h]of[[-6,-16,4,3],[-1,-12,3,4],[3,-15,4,2],[-4,-10,2,2]]){P('#6aa05a',a+o-5,b,w,h);P('#6aa05a',a+o+5,b,w,h)}ctx.restore();
+  ctx.strokeStyle='#c8a050';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x,y-13,6.6,-2.2,1.4);ctx.stroke()}
+// exterior: a little stone library with columns
+function drawLibraryHouse(X,B,open){const P=(c,a,b,w,h)=>px(ctx,c,X+a,B+b,w,h);
+  P('rgba(0,0,0,.3)',-21,-1,42,4);
+  // pediment roof
+  for(let r=0;r<7;r++){const w=44-r*6,y=-34-r*1.6;P('#2a2420',-w/2-.5,y-.5,w+1,2.6);P(r%2?'#8a8478':'#9a948a',-w/2,y,w,1.8)}P('#2a2420',-22,-34,44,2);P('#c8c0b0',-21,-33.5,42,1);
+  // stone facade
+  P('#2a2420',-19,-32,38,33);P('#d8d0c0',-18,-31,36,31);for(let y=-29;y<0;y+=4)for(let x=-18+((y/4)&1?3:0);x<18;x+=6)P('#c4bcac',x,y,.5,4);for(let y=-29;y<0;y+=4)P('#c4bcac',-18,y,36,.5);
+  // sign
+  P('#2a2420',-14,-31,28,6);P('#2e5a3a',-13.5,-30.5,27,5);ctx.save();ctx.font='4px "Press Start 2P", monospace';ctx.textBaseline='top';ctx.textAlign='center';ctx.fillStyle='#f0e4c0';ctx.fillText('LIBRARY',X,B-29.5);ctx.restore();
+  // columns
+  for(const cx of[-16,-10,8,14]){P('#2a2420',cx-.5,-24,3,24);P('#f0ece0',cx,-24,2,24);P('#c4bcac',cx+1.4,-24,.6,24);P('#e8e0d0',cx-1,-25,4,1.5);P('#e8e0d0',cx-1,-1.5,4,1.5)}
+  // arched windows with books inside
+  for(const wx of[-7.5]){}
+  // door
+  P('#2a2420',-5,-20,10,20);P('#2a2420',-4,-21.5,8,2);
+  if(open){P('#fff2c0',-4,-19,8,19);P('rgba(255,240,180,.35)',-6,0,12,4)}else{P('#5e3c22',-4,-19,3.8,19);P('#5e3c22',.2,-19,3.8,19);P('#74492c',-4,-19,8,1);P('#c8a050',-1.2,-10,.8,1.5);P('#c8a050',.4,-10,.8,1.5);P('#3e2614',-3,-16,1.8,5);P('#3e2614',1.2,-16,1.8,5)}
+  // steps and lanterns
+  P('#a8a090',-8,-1,16,1);P('#bcb4a4',-7,-2,14,1);
+  for(const sd of[-1,1]){const x=sd*6.5;P('#2a2420',x-1,-14,2,3);P('#ffe08a',x-.5,-13.5,1,2)}}
 function drawArenaHouse(X,B,open){const P=(c,a,b,w,h)=>px(ctx,c,X+a,B+b,w,h),t=performance.now()/1000;
   P('rgba(0,0,0,.3)',-22,-1,44,4);
   // curved roof band
@@ -1206,8 +1264,9 @@ function dogReset(){DG.x=DG.fx=S.x;DG.y=DG.fy=S.y;DG.mv=null;DG.ang=P.ang;resetF
 let HEROY=0,HOWTO=false,HASSAVE=false,mode='title',busy=false,frame=0,fade=0,shake=0,snow=[];
 const ui={text:null,menu:null,prompt:null};
 const dirAng=d=>Math.atan2(-d[0],d[1]);
-function buildMaze(){SEEN=null;if(S.solved&&((S.bv||0)<2||S.solved[3]&&(S.wine||0)<4)){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0;S.bv=2}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();GIFTPOS=findGiftSpot();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:KNAMES[i],look:['dog','w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
+function buildMaze(){SEEN=null;if(S.solved&&((S.bv||0)<2||S.solved[3]&&(S.wine||0)<4)){S.solved[3]=false;if(S.met)S.met[3]=false;S.wine=0;S.bv=2}const m=genMap(S.seed);MAP=m.G;SHOPS=m.shops;RINK=m.rink;DECOR=m.decor;findTrees();buildWalls();GIFTPOS=findGiftSpot();KEEP=m.keep.map((k,i)=>Object.assign(k,{i,name:i==1&&ALTV()?'Jaideep':KNAMES[i],look:['dog',ALTV()?'player':'w0','g1','g2'][i],dog:i==0,studio:i>=1,ang:dirAng(k.face),cur:dirAng(k.face),gate:S.solved[i]?1:0}));buildGround()}
 let GIFTPOS={x:0,y:0};
+function setHero(h){S.hero=h;const k=KEEP[1];if(k){k.name=h=='vineeta'?'Jaideep':KNAMES[1];k.look=h=='vineeta'?'player':'w0'}ROOMBG=null;save()}
 // the gift sits in the bottom-right corner of the maze, on the nearest open path tile
 function findGiftSpot(){let best=null,bd=1e9;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!'.Fg'.includes(MAP[y][x]))continue;const d=(MW-2-x)+(MH-2-y);if(d<bd){bd=d;best={x,y}}}return best||{x:MW-3,y:1}}
 function pickRiddle(k){if(k&&k.i==2){const cur=S.riddle[2];let n;do n=100+Math.floor(Math.random()*HRID.length);while(n===cur&&HRID.length>1);return n}
@@ -1280,12 +1339,12 @@ function faceTo(dx,dy){return Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx)||1,0]:[0
 function petDog(near,dx=0,dy=0,setDir){if(!near)return false;DOGWAG=110;DOGHEART=90;PETT=70;if(setDir)setDir(faceTo(dx,dy));SFX.sel();return true}
 // the player crouches and reaches out an arm to stroke the dog
 function drawPetter(dir,x,y){const d=dir=='left'?[-1,0]:dir=='right'?[1,0]:dir=='up'?[0,-1]:[0,1];
-  ctx.save();ctx.beginPath();ctx.rect(x-12,y-40,24,40);ctx.clip();drawMan('player',dir,0,x,y+2);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(x-12,y-40,24,40);ctx.clip();drawMan(HEROLOOK(),dir,0,x,y+2);ctx.restore();
   if(dir=='up')return;const pat=Math.abs(Math.sin(frame*.3))*2,P=(c,a,b,w,h)=>px(ctx,c,x+a,y+b,w,h);
   const sd=d[0]||1,sx=sd*4.5,sy=-14,hx=sd*9,hy=-11+pat;
   // sleeve: a short diagonal down from the shoulder, outlined
   const seg=(c,o)=>{for(let i=0;i<=8;i++){const t=i/8;P(c,sx+(hx-sx)*t-o,sy+(hy-sy)*t-o,2+2*o,2+2*o)}};
-  seg('#2a1a1e',.8);seg('#2c3a66',0);
+  seg('#2a1a1e',.8);seg(ALTV()?'#c02a6a':'#2c3a66',0);
   // hand: a little mitten resting on the dog's head
   P('#2a1a1e',hx-2.2+sd,hy-.4,4.4,3.4);P('#c88a60',hx-1.6+sd,hy,3.2,2.4);P('#e0a878',hx-1.2+sd,hy+.2,1.4,1)}
 // a wrapped present waiting in front of the exit once every riddle is solved
@@ -1399,11 +1458,11 @@ async function startMenu(){
   if(i==1)await askRestart();
   if(i==2&&await ask('Start over in a brand new maze?'))await newGame(true)}
 async function askRestart(){if(await ask('Restart this maze from the beginning?'))await restartGame()}
-async function restartGame(){const seed=S.seed;ST.carry=null;PETT=0;fade=0;S=freshState();S.seed=seed;buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;HOWTO=false;save();
+async function restartGame(){const seed=S.seed,h=S.hero;ST.carry=null;PETT=0;fade=0;S=freshState();S.seed=seed;S.hero=h;buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;HOWTO=false;save();
   await say('You are back at the start of the maze. Everyone has forgotten your answers!')}
 function fmtTime(f){const s=Math.floor(f/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 async function newGame(skip){
-  S=freshState();buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;save();
+  {const h=S.hero;S=freshState();S.hero=h}buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;save();
   if(skip){await say('A brand new maze grows up around you.');return}
   await say('You step through the arch into the Mazie hedge maze.');
   await say('Somewhere on the far side is the way out. Four riddle keepers guard doors along the path. The first one is said to be very fluffy.');
@@ -1435,7 +1494,7 @@ function drawWorld(){
   const vdir=a=>dirName([Math.round(-Math.sin(a)),Math.round(Math.cos(a))]);
   for(const k of KEEP){const X=k.x*TS+8-camX,Y=k.y*TS-camY;if(X<-30||X>W+30||Y<-40||Y>H+30)continue;
     k.cur+=angDiff(k.ang,k.cur)*.3;const kd=vdir(k.ang);
-    if(k.studio){const X0=Math.min(k.x,k.gx)*TS-camX,Y0=Math.min(k.y,k.gy)*TS-camY,wide=k.x!=k.gx,cx=X0+(wide?16:8),B=Y0+(wide?16:32)-2;add(Math.max(k.y,k.gy)*16+15,-9,[0,0,0,0],()=>(k.i==2?drawArenaHouse:k.i==3?drawBistroHouse:drawStudioHouse)(cx,B,S.solved[k.i]));continue}
+    if(k.studio){const X0=Math.min(k.x,k.gx)*TS-camX,Y0=Math.min(k.y,k.gy)*TS-camY,wide=k.x!=k.gx,cx=X0+(wide?16:8),B=Y0+(wide?16:32)-2;add(Math.max(k.y,k.gy)*16+15,-9,[0,0,0,0],()=>(k.i==2?drawArenaHouse:k.i==3?drawBistroHouse:ALTV()?drawLibraryHouse:drawStudioHouse)(cx,B,S.solved[k.i]));continue}
     if(k.dog){if(!S.solved[0]){const hop=k.wag?Math.round(Math.abs(Math.sin(frame*.25))*3):0;add(Math.max(k.y,k.gy)*16+12.5,Math.max(k.y,k.gy),[X-13,Y-8,X+13,Y+14],()=>{ctx.drawImage(blob(4,1),X-4,Y+12);drawDog(kd,0,X,Y+13-hop)})}}
     else add(k.y*16+13,k.y,[X-10,Y-19,X+10,Y+14],()=>{ctx.drawImage(blob(6,2),X-6,Y+11);drawMan(k.look,kd,0,X,Y+14);if(k.look=='g1'){const P=(c,a,b,w,h)=>px(ctx,c,X+a,Y+b,w,h);for(let i=0;i<14;i++){P('#2a1a1e',7+i*.18,-2+i,1.6,1.2);P(i<3?'#202024':'#c89050',7.3+i*.18,-2+i,.9,1)}P('#2a1a1e',8.5,11.5,5,2);P('#202024',9,12,4,1)}});
     if(k.gate<1){const gX=k.gx*TS+8-camX,gY=k.gy*TS-camY,o=k.gate;const gt=k.gy>k.y?gY-4:gY-30;add(k.gy*16+11,k.gy,[gX-14,gt,gX+14,gY+16],()=>{ctx.save();ctx.beginPath();ctx.rect(gX-14,gt,28,gY+16-gt);ctx.clip();stack('gate',k.gang,gX,gY+11+Math.round(o*24));ctx.restore()})}}
@@ -1444,7 +1503,7 @@ function drawWorld(){
   const pose=P.mv?(P.steps%2?1:2)*(P.mv.t<.5?1:0):0,pdir=dirName(S.dir),bob=P.mv&&P.mv.t>.2&&P.mv.t<.8?1:0;
   if(S.solved[0]&&(DG.fx!=P.fx||DG.fy!=P.fy)){const DX=Math.round(DG.fx*TS+8-camX),DY=Math.round(DG.fy*TS-camY),dp=DG.mv&&!DG.mv.wait?(P.steps%2?2:1)*(P.mv.t<.5?1:0):0,dd=vdir(DG.ang);
     add(DG.fy*16+12.5,Math.floor(DG.fy+12.5/16),[DX-13,DY-8,DX+13,DY+14],()=>{ctx.drawImage(blob(4,1),DX-4,DY+12);drawDog(dd,dp,DX,DY+13-(dp?1:0))})}
-  add(P.fy*16+13,Math.floor(P.fy+13/16),[PX-10,PY-19,PX+10,PY+14],()=>{ctx.drawImage(blob(6,2),PX-6,PY+11);if(PETT>0&&!P.mv)drawPetter(pdir,PX,PY+14);else drawMan('player',pdir,pose,PX,PY+14-bob)});
+  add(P.fy*16+13,Math.floor(P.fy+13/16),[PX-10,PY-19,PX+10,PY+14],()=>{ctx.drawImage(blob(6,2),PX-6,PY+11);if(PETT>0&&!P.mv)drawPetter(pdir,PX,PY+14);else drawMan(HEROLOOK(),pdir,pose,PX,PY+14-bob)});
   L.sort((a,b)=>a.fy-b.fy);
   for(const o of L){o.fn();occlude(o.row,o.box[0],o.box[1],o.box[2],o.box[3],camX,camY)}
   if(tileAt(S.x,S.y)=='g'&&!P.mv||P.mv&&tileAt(P.mv.tx,P.mv.ty)=='g'&&P.mv.t>.5)ctx.drawImage(TALL,0,9*Q,16*Q,7*Q,PX-8,PY+9,16,7);
@@ -1482,8 +1541,8 @@ function drawTitleInner(won){
   stack('fir',frame*.012,178,132,1);stack('pine0',.3,222,142,1);stack('round0',0,22,144,1);stack('arch',0,92,140,1);
   if(won){// the whole cast comes out to celebrate, hopping in turn
     const hop=i=>Math.round(Math.max(0,Math.sin(frame*.12-i*.9))*4);
-    drawMan('w0','down',0,44,140-hop(0));drawMan('g1','down',0,64,140-hop(1));drawMan('player','down',0,84,140-hop(2));drawDog('down',0,102,141-hop(3));drawMan('g2','down',0,122,140-hop(4))}
-  else{drawMan('player','up',0,84,140);drawDog('up',0,102,141)}
+    drawMan(ALTV()?'player':'w0','down',0,44,140-hop(0));drawMan('g1','down',0,64,140-hop(1));drawMan(HEROLOOK(),'down',0,84,140-hop(2));drawDog('down',0,102,141-hop(3));drawMan('g2','down',0,122,140-hop(4))}
+  else{drawMan(HEROLOOK(),'up',0,84,140);drawDog('up',0,102,141)}
   ctx.font='16px "Press Start 2P", monospace';
   if(won){ctx.fillStyle='#0b2219';ctx.fillText('ESCAPED!',22,20);ctx.fillStyle='#ffe27a';ctx.fillText('ESCAPED!',20,18);
     text('Time        '+fmtTime(S.time),20,44,'#fff3d6',null);text('Mistakes    '+S.mistakes,20,58,'#fff3d6',null);
@@ -1508,14 +1567,14 @@ function update(){
   for(let i=waits.length-1;i>=0;i--)if(--waits[i].n<=0){const w=waits.splice(i,1)[0];w.r()}
   const uiBusy=updateUI();
   if((mode=='title'||mode=='won')&&!busy&&!uiBusy&&(pr.a||pr.start)){SFX.sel();run(mode=='won'?()=>newGame(true):titleMenu)}
-  else if(HOWTO&&mode=='world'&&!busy&&!uiBusy){if(pr.a||pr.start){HOWTO=false;SFX.sel()}else if(pr.b&&HASSAVE){HOWTO=false;SFX.sel();run(()=>newGame(true))}}
+  else if(HOWTO&&mode=='world'&&!busy&&!uiBusy){if(pr.left||pr.right||pr.up||pr.down){setHero(S.hero=='vineeta'?'jaideep':'vineeta');SFX.sel()}else if(pr.a||pr.start){HOWTO=false;SFX.sel()}else if(pr.b&&HASSAVE){HOWTO=false;SFX.sel();run(()=>newGame(true))}}
   else if(mode=='world')worldUpdate();
   else if(mode=='studio')studioUpdate();
   for(const k in pr)pr[k]=false}
 async function titleMenu(){const s=loadSave();
   const i=s?await choose(['CONTINUE','NEW MAZE'],{x:20,y:74,w:104,cancel:false}):1;
   if(i==0){applySave(s);mode='world';await say('Welcome back. The maze is just as you left it.')}else await newGame(false)}
-function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w=224,rows=c?1:2,h=88+rows*17+6+(HASSAVE?29:18),x=Math.floor((W-w)/2),y=HEROY>VH/2?Math.max(4,Math.floor(HEROY-50-h)):Math.min(VH-h-4,Math.floor(HEROY+16));
+function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w=224,rows=c?1:2,h=134+rows*17+6+(HASSAVE?29:18),x=Math.floor((W-w)/2),y=HEROY>VH/2?Math.max(4,Math.floor(HEROY-50-h)):Math.min(VH-h-4,Math.floor(HEROY+16));
   ctx.save();ctx.translate(x,y);
   // card: dark outline, hedge-green frame, cream body, green header band
   rrect(0,0,w,h,6);ctx.fillStyle='#1e2a22';ctx.fill();rrect(1,1,w-2,h-2,5);ctx.fillStyle='#3f8a52';ctx.fill();
@@ -1528,6 +1587,12 @@ function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w
   // little gold keys either side of the title
   for(const sx of[w/2-58,w/2+50]){px(ctx,'#ffd23a',sx,12,4,4);px(ctx,'#2f6a44',sx+1.5,13.5,1,1);px(ctx,'#ffd23a',sx+4,13.5,5,1);px(ctx,'#ffd23a',sx+7,14.5,1,1.5)}
   ['Find the exit, top right.','Keepers guard the doors:','solve their riddles!'].forEach((l,i)=>{ctx.fillStyle='#d8d0c0';ctx.fillText(l,w/2+1,49+i*12);ctx.fillStyle='#3a3a3a';ctx.fillText(l,w/2,48+i*12)});
+  // pick who to play as
+  {const pv=S.hero=='vineeta';ctx.fillStyle='#7a6a50';ctx.textAlign='center';ctx.fillText('< PICK A PLAYER >',w/2,84);
+   [['JAIDEEP','player',false],['VINEETA','w0',true]].forEach(([nm,lk,v],i)=>{const bx=w/2-96+i*100,sel=pv==v;
+     rrect(bx,94,92,32,4);ctx.fillStyle=sel?'#fff1c4':'#f0ebe0';ctx.fill();ctx.lineWidth=sel?2:1;ctx.strokeStyle=sel?'#d8a020':'#c8bca4';rrect(bx,94,92,32,4);ctx.stroke();
+     ctx.save();ctx.beginPath();ctx.rect(bx+2,95,30,30);ctx.clip();drawMan(lk,'down',0,bx+16,125+(sel?-Math.round(Math.abs(Math.sin(frame*.15))*1.5):0));ctx.restore();
+     ctx.textAlign='left';ctx.fillStyle=sel?'#3a3a3a':'#9a8e78';ctx.fillText(nm,bx+32,104);if(sel){ctx.fillStyle='#b03a3a';ctx.fillText('YOU',bx+32,114)}ctx.textAlign='center'})}
   ctx.textAlign='left';
   // controls as keycaps
   const cap=(cx,cy,lab,cw)=>{rrect(cx,cy+1,cw,13,3);ctx.fillStyle='#9a8e78';ctx.fill();rrect(cx,cy,cw,12,3);ctx.fillStyle='#efe6d2';ctx.fill();rrect(cx,cy,cw,12,3);ctx.strokeStyle='#5a4a3a';ctx.lineWidth=1;ctx.stroke();
@@ -1535,8 +1600,8 @@ function drawHowTo(){const c=matchMedia('(pointer:coarse)').matches,VH=H-LIFTG,w
     else{ctx.fillStyle='#3a3a3a';ctx.textAlign='center';ctx.fillText(lab,cx+cw/2,cy+2.5);ctx.textAlign='left'}};
   const lbl=(t,lx,ly)=>{ctx.fillStyle='#5a4a3a';ctx.fillText(t,lx,ly+2.5)};
   const C=c?[[['<>',28,'walk'],['A',14,'talk']]]:[[['<>',28,'walk'],['SPACE',46,'talk']],[['P',14,'pet Chai'],['R',14,'restart']]];
-  C.forEach((row,r)=>row.forEach(([k,cw,t],ci)=>{const cx=14+ci*104,cy=88+r*17;cap(cx,cy,k,cw);lbl(t,cx+cw+5,cy)}));
-  const by=88+rows*17+6;ctx.fillStyle='#e8dcc4';ctx.fillRect(12,by-4,w-24,1);
+  C.forEach((row,r)=>row.forEach(([k,cw,t],ci)=>{const cx=14+ci*104,cy=134+r*17;cap(cx,cy,k,cw);lbl(t,cx+cw+5,cy)}));
+  const by=134+rows*17+6;ctx.fillStyle='#e8dcc4';ctx.fillRect(12,by-4,w-24,1);
   ctx.textAlign='center';if(frame%60<42){ctx.fillStyle='#b03a3a';ctx.fillText(c?'TAP A TO START':'PRESS SPACE TO START',w/2,by+3)}
   if(HASSAVE){ctx.fillStyle='#7a8a70';ctx.fillText(c?'B: new maze':'X: new maze',w/2,by+16)}
   ctx.textAlign='left';ctx.restore()}
@@ -1551,7 +1616,7 @@ function render(){
   if(fade>0){ctx.fillStyle='#14141c';const bh=Math.ceil(H/8);for(let i=0;i<8;i++){const w=Math.min(1,Math.max(0,fade*2-i/8))*W/2;ctx.fillRect(0,i*bh,w,bh);ctx.fillRect(W-w,i*bh,w,bh)}}}
 let last=performance.now(),acc=0;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}render();requestAnimationFrame(loop)}
-function quietNew(){S=freshState();buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;save()}
+function quietNew(){{const h=S.hero;S=freshState();S.hero=h}buildMaze();P.fx=S.x;P.fy=S.y;P.ang=Math.PI;P.mv=null;dogReset();mode='world';S.started=true;save()}
 function start(d){
   let sv=d&&d.save;if(!(sv&&sv.started&&!sv.escaped)){try{sv=loadSave()}catch(e){sv=null}}
   if(sv&&sv.started&&!sv.escaped){applySave(sv);mode='world';HASSAVE=true}else quietNew();
@@ -1559,7 +1624,7 @@ function start(d){
   document.fonts.load(FONT).catch(()=>{}).finally(()=>{requestAnimationFrame(loop)});
   window.claude?.hot?.snapshot?.(()=>({save:mode=='title'?null:S}));
   cvs.focus()}
-window.__eg={get GIFTPOS(){return GIFTPOS},setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
+window.__eg={setHero,get GIFTPOS(){return GIFTPOS},setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
