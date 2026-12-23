@@ -23,12 +23,12 @@ canvas{position:fixed;left:0;top:0;image-rendering:pixelated;touch-action:none;o
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active{transform:translateY(2px)}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
-#rst{position:fixed;top:10px;right:10px;z-index:5;font:10px 'Press Start 2P',monospace;color:#fffaf0;background:#2a2430cc;border:2px solid #c83a3a;border-radius:6px;padding:7px 9px;cursor:pointer}#rst:hover{background:#c83a3a}
+#rst{position:fixed;top:10px;right:10px;z-index:5;font:10px 'Press Start 2P',monospace;color:#fffaf0;background:#2a2430cc;border:2px solid #c83a3a;border-radius:6px;padding:7px 9px;cursor:pointer}#rst:hover{background:#c83a3a}#snd{position:fixed;top:10px;right:132px;z-index:5;font:10px 'Press Start 2P',monospace;color:#fffaf0;background:#2a2430cc;border:2px solid #3f8a52;border-radius:6px;padding:7px 9px;cursor:pointer}#snd:hover{background:#3f8a52}
 </style>
 </head>
 <body>
 <canvas id="scr" width="240" height="160" tabindex="0" aria-label="Mazie maze game. Arrows or WASD move, Z or Space talks and chooses, X or Escape goes back, Enter shows progress."></canvas>
-<button id="rst" aria-label="Restart the game">↺ RESTART</button>
+<button id="rst" aria-label="Restart the game">↺ RESTART</button><button id="snd" aria-label="Music on or off">♪ ON</button>
 <div class="touch">
   <div class="pad" aria-label="Direction pad">
     <button class="u" data-k="up" aria-label="Up">▲</button>
@@ -1297,13 +1297,39 @@ function heldDir(){return held.up?[0,-1]:held.down?[0,1]:held.left?[-1,0]:held.r
 
 // ================= sound =================
 let AC=null,muted=false;
-function audioInit(){if(!AC&&!muted)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function audioInit(){if(!AC&&!muted)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state=='suspended')AC.resume();Music.start()}
 function beep(f,d=.06,type='square',v=.04,slide=0,at=0){if(muted||!AC)return;try{const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.linearRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const SFX={sel:()=>beep(990,.04),hit:()=>beep(160,.18,'sawtooth',.06,-120),bump:()=>beep(80,.06,'square',.03),
   jingle:n=>n.forEach((f,i)=>beep(f,.12,'square',.035,0,i*.1)),
   catch:()=>SFX.jingle([523,659,784,1046]),lvl:()=>SFX.jingle([660,880,1100]),heal:()=>SFX.jingle([523,659,523,784]),wobble:()=>beep(300,.08,'triangle',.06,80),
   enc:()=>SFX.jingle([392,370,349,330,392,440])};
-addEventListener('keydown',e=>{if(e.code=='KeyN'){muted=!muted;if(!muted)audioInit()}});
+function toggleMute(){muted=!muted;if(!muted)audioInit();Music.setOn(!muted);const b=document.getElementById('snd');if(b)b.textContent=muted?'\u266a OFF':'\u266a ON'}
+addEventListener('keydown',e=>{if(e.code=='KeyN')toggleMute()});
+// ================= music: an original, gentle chiptune loop =================
+const Music=(()=>{
+  const nf=n=>{if(!n)return 0;const m=n.match(/^([A-G])(#?)(\d)$/),k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+12*(+m[3]+1);return 440*Math.pow(2,(k-69)/12)};
+  const BPM=92,B=60/BPM;
+  const MEL=[['E5',1],['G5',.5],['A5',.5],['G5',1],['E5',1], ['D5',1],['E5',.5],['D5',.5],['C5',2],
+    ['A4',1],['C5',.5],['D5',.5],['E5',1],['G5',1], ['F5',1.5],['E5',.5],['D5',2],
+    ['E5',1],['G5',.5],['A5',.5],['C6',1],['B5',.5],['A5',.5], ['G5',1],['E5',.5],['F5',.5],['G5',2],
+    ['A5',1],['G5',.5],['E5',.5],['D5',1],['E5',.5],['D5',.5], ['C5',3],[null,1]];
+  const CH=[['C3','E4','G4','C5'],['G2','D4','G4','B4'],['A2','C4','E4','A4'],['G2','B3','D4','G4'],
+    ['C3','E4','G4','C5'],['E3','B3','E4','G4'],['F2','A3','C4','F4'],['C3','E4','G4','C5']];
+  let on=true,started=false,gain=null,next=0,mi=0,mt=0,bar=0,timer=null;
+  const tone=(f,t,d,type,v,att=.01)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.setValueAtTime(v,t+Math.max(att,d*.6));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(gain);o.start(t);o.stop(t+d+.05)};
+  // one bar of accompaniment: soft bass on 1 and 3, a twinkly arpeggio on the eighths, a bell every other bar
+  const doBar=(t,c)=>{const ch=CH[c];tone(nf(ch[0]),t,B*1.8,'triangle',.11);tone(nf(ch[0]),t+2*B,B*1.8,'triangle',.09);
+    for(let i=0;i<8;i++)tone(nf(ch[1+[0,1,2,1][i%4]]),t+i*B/2,B*.45,'sine',.035,.005);
+    if(c%2==0)tone(nf(ch[3])*2,t,B*2.5,'sine',.03,.002)};
+  const tick=()=>{if(!AC||!on)return;const ahead=AC.currentTime+.35;
+    while(next<ahead){const[n,d]=MEL[mi];if(mt==0&&bar*4<=0){}
+      if(n){tone(nf(n),next,d*B*.92,'square',.022,.008);tone(nf(n),next,d*B*.92,'triangle',.03,.008)}
+      // accompaniment whenever a new bar starts
+      while(bar*4*B<=mt*B+.0001){doBar(next+(bar*4-mt)*B,bar%8);bar++}
+      next+=d*B;mt+=d;mi++;if(mi>=MEL.length){mi=0;mt=0;bar=0}}};
+  return{start(){if(started||!AC||muted)return;started=true;gain=AC.createGain();gain.gain.value=.55;gain.connect(AC.destination);next=AC.currentTime+.1;timer=setInterval(tick,80)},
+    setOn(v){on=v;if(gain&&AC)gain.gain.setTargetAtTime(v?.55:0,AC.currentTime,.05);if(v&&AC){next=Math.max(next,AC.currentTime+.1)}}}})();
 
 // ================= coroutine helpers =================
 const waits=[];
@@ -1624,10 +1650,10 @@ function start(d){
   document.fonts.load(FONT).catch(()=>{}).finally(()=>{requestAnimationFrame(loop)});
   window.claude?.hot?.snapshot?.(()=>({save:mode=='title'?null:S}));
   cvs.focus()}
-window.__eg={setHero,get GIFTPOS(){return GIFTPOS},setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
+window.__eg={toggleMute,Music,setHero,get GIFTPOS(){return GIFTPOS},setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();if(window.__eg&&__eg.uiFree())__eg.restartAsk()})</script>
+<script>document.getElementById('snd').addEventListener('click',e=>{e.currentTarget.blur();window.__eg&&__eg.toggleMute()});document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();if(window.__eg&&__eg.uiFree())__eg.restartAsk()})</script>
 </body>
 </html>

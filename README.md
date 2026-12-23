@@ -19,6 +19,7 @@ Open `index.html` in any modern browser. There's nothing to install or build.
 | Talk / answer | Space or Z | A |
 | Back | X or Esc | B |
 | Pet Chai | P | |
+| Music on/off | N | ♪ button |
 | Menu | Enter | MENU |
 
 Progress saves automatically in the browser.
