@@ -1467,7 +1467,10 @@ function drawTitle(won){
   ctx.save();ctx.translate(OX,ty);drawTitleInner(won);ctx.restore()}
 function drawTitleInner(won){
   stack('fir',frame*.012,178,132,1);stack('pine0',.3,222,142,1);stack('round0',0,22,144,1);stack('arch',0,92,140,1);
-  drawMan('player',won?'down':'up',0,84,140);drawDog(won?'down':'up',0,102,141-(won?Math.round(Math.abs(Math.sin(frame*.15))*5):0));
+  if(won){// the whole cast comes out to celebrate, hopping in turn
+    const hop=i=>Math.round(Math.max(0,Math.sin(frame*.12-i*.9))*4);
+    drawMan('w0','down',0,44,140-hop(0));drawMan('g1','down',0,64,140-hop(1));drawMan('player','down',0,84,140-hop(2));drawDog('down',0,102,141-hop(3));drawMan('g2','down',0,122,140-hop(4))}
+  else{drawMan('player','up',0,84,140);drawDog('up',0,102,141)}
   ctx.font='16px "Press Start 2P", monospace';
   if(won){ctx.fillStyle='#0b2219';ctx.fillText('ESCAPED!',22,20);ctx.fillStyle='#ffe27a';ctx.fillText('ESCAPED!',20,18);
     text('Time        '+fmtTime(S.time),20,44,'#fff3d6',null);text('Mistakes    '+S.mistakes,20,58,'#fff3d6',null);
@@ -1543,7 +1546,7 @@ function start(d){
   document.fonts.load(FONT).catch(()=>{}).finally(()=>{requestAnimationFrame(loop)});
   window.claude?.hot?.snapshot?.(()=>({save:mode=='title'?null:S}));
   cvs.focus()}
-window.__eg={uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
+window.__eg={setMode:m=>{mode=m;snow=[]},uiFree:()=>!busy&&!ui.text&&!ui.menu&&(mode=='world'||mode=='studio'),restartAsk:()=>{HOWTO=false;press('restart');held.restart=false},restartGame,petDog,wineTalk,pickWine,hdShapes,halfShape,HDSPEC,hdSprite,genMap,ST,enterStudio,get SEEN(){return SEEN},SHOPS:()=>SHOPS,TREES:()=>TREES,DECOR:()=>DECOR,shopTalk,DG,stack,drawMan,drawDog,RID,get busy(){return busy},get S(){return S},get mode(){return mode},get ui(){return ui},get KEEP(){return KEEP},get MAP(){return MAP},press,run,applySave,newGame};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
